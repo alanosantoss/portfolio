@@ -56,7 +56,7 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
     card.style.transform = "none";
 
     if (backdrop) {
-      backdrop.style.backgroundColor = "#0B0B0B";
+      backdrop.style.backgroundColor = "#000000";
       backdrop.style.backdropFilter = "none";
       (backdrop.style as HTMLElement["style"] & { webkitBackdropFilter?: string }).webkitBackdropFilter = "none";
       backdrop.style.pointerEvents = "auto";

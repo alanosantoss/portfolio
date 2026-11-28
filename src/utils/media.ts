@@ -55,7 +55,7 @@ export function getYouTubeThumbCandidates(id: string): [string, string, string] 
 
 export function getYouTubeEmbedUrl(id: string): string {
   const encodedId = encodeURIComponent(id || "");
-  return `https://www.youtube-nocookie.com/embed/${encodedId}?autoplay=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&playsinline=1&disablekb=1&vq=highres&enablejsapi=1`;
+  return `https://www.youtube-nocookie.com/embed/${encodedId}?autoplay=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&cc_lang_pref=none&playsinline=1&disablekb=1&vq=highres&enablejsapi=1`;
 }
 
 export function prefersReducedMotion(): boolean {

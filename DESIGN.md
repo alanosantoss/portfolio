@@ -5,16 +5,16 @@ Estética **editorial minimalista e cinematográfica** em tema escuro, com foco 
 
 ## Design Tokens (`src/styles/tokens.css`)
 
-### Cores e Superfícies (Ink Wash — Concept D)
-- **Background (`--color-background` / `--bg`)**: `#252525`
-- **Surface (`--color-surface` / `--surface`)**: `#2C2C2C`
-- **Surface Elevated (`--color-surface-elevated`)**: `#545454`
+### Cores e Superfícies (All Black Editorial)
+- **Background (`--color-background` / `--bg`)**: `#000000`
+- **Surface (`--color-surface` / `--surface`)**: `#0D0D0D`
+- **Surface Elevated (`--color-surface-elevated`)**: `#1C1C1C`
 - **Text Primary (`--color-text-primary` / `--text`)**: `#CFCFCF`
-- **Text Secondary (`--color-text-secondary` / `--muted`)**: `#A6A6A6` (WCAG 2.2 AA ≥ 5.6:1 em `#252525`)
+- **Text Secondary (`--color-text-secondary` / `--muted`)**: `#A6A6A6` (WCAG 2.2 AA ≥ 5.6:1)
 - **Text Subtle (`--color-text-subtle`)**: `#7D7D7D` (uso restrito a divisores, índices e elementos não-textuais)
-- **Accent (`--color-accent` / `--accent`)**: `#CFCFCF` (com `--color-accent-ink: #252525`)
+- **Accent (`--color-accent` / `--accent`)**: `#CFCFCF` (com `--color-accent-ink: #000000`)
 - **Border (`--color-border` / `--border`)**: `rgba(207, 207, 207, 0.14)`
-- **Border Strong (`--color-border-strong`)**: `#545454`
+- **Border Strong (`--color-border-strong`)**: `#2E2E2E`
 
 ### Tipografia
 - **Display / Heading (`--font-heading`)**: `"Plus Jakarta Sans", sans-serif`

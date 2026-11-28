@@ -3,7 +3,7 @@
    ========================================================================= */
 .gallery-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
   margin-top: 8px;
@@ -11,20 +11,6 @@
   padding-bottom: 12px;
   border-bottom: 1px solid var(--color-border);
   width: 100%;
-}
-
-.gallery-header-left {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.gallery-context {
-  margin: 0;
-  font-family: var(--font-body, "Inter", sans-serif);
-  font-size: 13.5px;
-  color: var(--color-text-secondary);
-  line-height: 1.45;
 }
 
 .gallery-count {

@@ -111,6 +111,17 @@ export function createLightboxController(
         if (playerReady) return;
         playerReady = true;
         ytIframe?.classList.add("is-ready");
+        // Envia comando para desligar legendas / captions no player via postMessage
+        try {
+          ytIframe?.contentWindow?.postMessage(
+            JSON.stringify({ event: "command", func: "unloadModule", args: ["captions"] }),
+            "*"
+          );
+          ytIframe?.contentWindow?.postMessage(
+            JSON.stringify({ event: "command", func: "setOption", args: ["captions", "track", {}] }),
+            "*"
+          );
+        } catch {}
         checkAndExecuteHandoff(targets);
       };
 
@@ -131,6 +142,10 @@ export function createLightboxController(
         try {
           ytIframe.contentWindow?.postMessage(
             JSON.stringify({ event: "listening" }),
+            "*"
+          );
+          ytIframe.contentWindow?.postMessage(
+            JSON.stringify({ event: "command", func: "unloadModule", args: ["captions"] }),
             "*"
           );
         } catch {}
