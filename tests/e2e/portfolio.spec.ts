@@ -114,7 +114,7 @@ test.describe("Portfolio E2E", () => {
     // Quote modal
     await page.click("#header-whatsapp");
     await expect(page.locator("#quote-modal")).toHaveClass(/is-open/);
-    await page.click('[data-quote-value="VSL"]');
+    await page.click('[data-quote-value="VSL / Institucional"]');
     await expect(page.locator("#quote-submit-btn")).toHaveAttribute("href", /VSL/);
     await page.keyboard.press("Escape");
     await expect(page.locator("#quote-modal")).not.toHaveClass(/is-open/);

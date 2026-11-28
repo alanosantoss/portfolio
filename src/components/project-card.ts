@@ -11,7 +11,7 @@ export function createProjectCard(
   const isVideo = item.type === "video";
   const safeTitle = String(item.title || "");
   const card = document.createElement("article");
-  card.className = `masonry-item ${item.ratio || "ratio-9-16"}${item.caseStudy ? " has-case-study" : ""}`;
+  card.className = `masonry-item${item.caseStudy ? " has-case-study" : ""}`;
   card.style.animationDelay = `${index * 35}ms`;
   card.tabIndex = 0;
   card.setAttribute("role", "button");
@@ -21,6 +21,9 @@ export function createProjectCard(
   card.dataset.tags = (item.tags || []).join(" ");
   card.dataset.category = item.category || "";
   if (item.slug) card.dataset.slug = item.slug;
+
+  const mediaFrame = document.createElement("div");
+  mediaFrame.className = `masonry-media-frame ${item.ratio || "ratio-9-16"}`;
 
   const img = document.createElement("img");
   img.className = "masonry-media";
@@ -38,7 +41,7 @@ export function createProjectCard(
   }
 
   attachThumbFallback(img, card, item);
-  card.appendChild(img);
+  mediaFrame.appendChild(img);
 
   // Vídeo preview opcional se configurado
   if (item.previewUrl) {
@@ -54,7 +57,7 @@ export function createProjectCard(
         <polygon points="8 5 19 12 8 19 8 5"></polygon>
       </svg>
     `;
-    card.appendChild(playEl);
+    mediaFrame.appendChild(playEl);
   } else {
     const viewEl = document.createElement("div");
     viewEl.className = "play-indicator view-indicator";
@@ -64,54 +67,45 @@ export function createProjectCard(
         <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
       </svg>
     `;
-    card.appendChild(viewEl);
+    mediaFrame.appendChild(viewEl);
   }
 
-  // Overlay contextual moderno e sutil (revelado em hover/focus e adaptado a touch)
-  const overlay = document.createElement("div");
-  overlay.className = "masonry-overlay";
+  card.appendChild(mediaFrame);
 
-  const metaContent = document.createElement("div");
-  metaContent.className = "masonry-meta-content";
+  // Legenda editorial visível abaixo da mídia (Concept D)
+  const caption = document.createElement("div");
+  caption.className = "masonry-caption";
 
-  const titleSpan = document.createElement("span");
-  titleSpan.className = "masonry-title";
-  titleSpan.textContent = safeTitle;
-  metaContent.appendChild(titleSpan);
+  const capRow = document.createElement("div");
+  capRow.className = "masonry-caption-row";
 
-  const subLine = document.createElement("div");
-  subLine.className = "masonry-subline";
+  const titleEl = document.createElement("h3");
+  titleEl.className = "masonry-caption-title";
+  titleEl.textContent = safeTitle;
+  capRow.appendChild(titleEl);
 
-  // Linha decorativa champagne de aproximadamente 24px
-  const decorLine = document.createElement("span");
-  decorLine.className = "masonry-decor-line";
-  subLine.appendChild(decorLine);
+  const ratioStr = item.aspect || (item.ratio || "ratio-9-16").replace("ratio-", "").replace("-", ":");
+  const rightMeta = item.duration ? `${ratioStr} · ${item.duration}` : ratioStr;
+  const ratioEl = document.createElement("span");
+  ratioEl.className = "masonry-caption-ratio";
+  ratioEl.textContent = rightMeta;
+  capRow.appendChild(ratioEl);
 
-  // Subcategoria formatada em maiúsculas (ex: FITNESS, COMERCIAL, ETC)
-  const subCategoryText =
-    (item.tags && item.tags.length > 0 && item.tags[0]) ||
-    item.category ||
-    "PROJETO";
+  caption.appendChild(capRow);
 
-  const catBadge = document.createElement("span");
-  catBadge.className = "masonry-badge";
-  catBadge.textContent = subCategoryText.toUpperCase();
-  subLine.appendChild(catBadge);
+  const subText =
+    item.client ||
+    (item.services && item.services.length > 0 ? item.services.slice(0, 2).join(" · ") : "") ||
+    (item.tags && item.tags.length > 0 ? item.tags.join(" · ") : item.category || "");
 
-  metaContent.appendChild(subLine);
-  overlay.appendChild(metaContent);
+  if (subText) {
+    const subEl = document.createElement("p");
+    subEl.className = "masonry-caption-sub";
+    subEl.textContent = subText;
+    caption.appendChild(subEl);
+  }
 
-  const openIndicator = document.createElement("span");
-  openIndicator.className = "masonry-open-indicator";
-  openIndicator.setAttribute("aria-hidden", "true");
-  openIndicator.innerHTML = `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-      <path d="M7 17L17 7M17 7H7M17 7V17"></path>
-    </svg>
-  `;
-  overlay.appendChild(openIndicator);
-
-  card.appendChild(overlay);
+  card.appendChild(caption);
 
   const handleCardAction = () => onOpen(index, card);
 

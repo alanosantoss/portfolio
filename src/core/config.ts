@@ -16,9 +16,9 @@ export const VALID_CATEGORIES: readonly MainCategory[] = [
 ];
 
 export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
-  video: "vídeo",
-  design: "design",
-  ia: "ia"
+  video: "Audiovisual",
+  design: "Design & Direção Criativa",
+  ia: "Creative Technology"
 };
 
 export const SUBCATEGORIES: Record<ProjectCategory, readonly SubcategoryOption[]> = {
@@ -38,8 +38,8 @@ export const SUBCATEGORIES: Record<ProjectCategory, readonly SubcategoryOption[]
     { id: "editorial", label: "editorial" }
   ],
   ia: [
-    { id: "video-ia", label: "vídeo ia" },
-    { id: "renders", label: "renders" }
+    { id: "video-ia", label: "vídeo com ia" },
+    { id: "renders", label: "renders & visuais" }
   ]
 };
 

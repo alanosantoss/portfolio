@@ -22,7 +22,7 @@ describe("whatsapp & quote service", () => {
       deadline: "Esta semana",
       notes: "  clínica   médica  "
     });
-    expect(msg).toContain("• Área: Edição de vídeo");
+    expect(msg).toContain("• Área: Audiovisual");
     expect(msg).toContain("• Formato: Reels / Shorts, VSL");
     expect(msg).toContain("• Quantidade/recorrência: 4 a 8 / mês");
     expect(msg).toContain("• Prazo: Esta semana");

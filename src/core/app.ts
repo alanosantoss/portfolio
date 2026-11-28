@@ -1,5 +1,4 @@
 import { killCinematicIntro, runCinematicIntro } from "../animations/cinematic-intro";
-import { ensureGsapPlugins } from "../animations/gsap";
 import { createCaseStudyView } from "../components/case-study";
 import { renderFilters, updateActiveSubFilter } from "../components/filters";
 import { renderGallery } from "../components/gallery";
@@ -18,7 +17,7 @@ import { STORAGE_KEYS } from "../services/storage";
 import { INTRO_STATES, type IntroState } from "../types/app";
 import type { MainCategory, ProjectCategory, ProjectItem } from "../types/project";
 import { getRequiredElement } from "../utils/dom";
-import { getColumnCount } from "../utils/media";
+import { getColumnCount, prefersReducedMotion } from "../utils/media";
 import { VALID_CATEGORIES } from "./config";
 import { bindLocationSync, parseHashRoute, pushCategoryHash, pushProjectHash } from "./router";
 import { getState, setState } from "./state";
@@ -115,7 +114,7 @@ function handleOpenProject(index: number, card: HTMLElement): void {
   lightboxController.open(index, card);
 }
 
-function updateGalleryView(): void {
+function updateGalleryView(useViewTransition = false): void {
   const { activeCategory, activeSubFilter } = getState();
   const projects = getProjectsList();
   const filtered = filterProjects(projects, activeCategory, activeSubFilter);
@@ -125,6 +124,7 @@ function updateGalleryView(): void {
     category: activeCategory,
     items: filtered,
     onOpenProject: handleOpenProject,
+    useViewTransition,
     onPlayShowreel: () => {
       trackEvent("showreel_played");
       // Abre o primeiro vídeo da galeria ou vídeo modelo no lightbox
@@ -162,7 +162,15 @@ export function setCategory(category: MainCategory, updateHash = true): void {
 
   updateHeaderActiveCategory(targetCategory);
   updateFiltersView();
-  updateGalleryView();
+
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+  if (typeof doc.startViewTransition === "function" && !prefersReducedMotion()) {
+    doc.startViewTransition(() => {
+      updateGalleryView(true);
+    });
+  } else {
+    updateGalleryView();
+  }
 }
 
 export function setSubFilter(subfilter: string): void {
@@ -277,7 +285,6 @@ export function initApp(): void {
   initialized = true;
 
   try {
-    ensureGsapPlugins();
     getRequiredElement("gallery-grid");
     getRequiredElement("about-section");
     getRequiredElement("lightbox");

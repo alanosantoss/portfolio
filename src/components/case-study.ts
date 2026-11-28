@@ -29,10 +29,10 @@ export function createCaseStudyView(options: CaseStudyOptions): HTMLElement {
   // Contextual quote message label
   const quoteContextLabel =
     project.category === "video"
-      ? "Precisa de um vídeo de alto impacto como este?"
+      ? "Quer desenvolver um projeto audiovisual nessa linha?"
       : project.category === "ia"
-        ? "Precisa de uma solução com inteligência artificial como esta?"
-        : "Precisa de uma direção de arte como esta?";
+        ? "Quer explorar Creative Technology, site ou IA no seu projeto?"
+        : "Quer desenvolver uma direção criativa nessa linguagem?";
 
   let mediaHtml = "";
   if (isVideo && project.id) {

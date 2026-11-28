@@ -87,14 +87,14 @@ describe("DOM integration: gallery, thumbnails, lightbox, quote modal", () => {
 
     expect(quote.isOpen()).toBe(true);
     const vslBtn = Array.from(document.querySelectorAll<HTMLButtonElement>(".quote-pill")).find(
-      (b) => b.dataset.quoteValue === "VSL"
+      (b) => b.dataset.quoteValue === "VSL / Institucional"
     );
     vslBtn?.click();
 
     const submitHref =
       document.getElementById("quote-submit-btn")?.getAttribute("href") || "";
-    expect(decodeURIComponent(submitHref)).toContain("Edição de vídeo");
-    expect(decodeURIComponent(submitHref)).toContain("VSL");
+    expect(decodeURIComponent(submitHref)).toContain("Audiovisual");
+    expect(decodeURIComponent(submitHref)).toContain("VSL / Institucional");
 
     quote.close();
     expect(quote.isOpen()).toBe(false);

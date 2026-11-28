@@ -33,9 +33,6 @@
     "url": "https://github.com/alanosantoss/portfolio/issues"
   },
   "homepage": "https://github.com/alanosantoss/portfolio#readme",
-  "dependencies": {
-    "gsap": "^3.15.1"
-  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",

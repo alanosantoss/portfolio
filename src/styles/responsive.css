@@ -101,17 +101,21 @@
   }
 
   .lightbox {
-    padding: 56px 16px 24px;
+    padding: 56px 16px calc(24px + env(safe-area-inset-bottom, 0px));
   }
 
   .lightbox-close {
     top: 12px;
     right: 12px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .lightbox-nav {
     top: auto;
-    bottom: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    min-width: 44px;
+    min-height: 44px;
     transform: none;
   }
 

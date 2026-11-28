@@ -64,6 +64,14 @@ export function bindHeaderNavigation(
   onSelectCategory: (category: MainCategory) => void,
   onBrandHome: () => void
 ): void {
+  const nav = document.getElementById("category-nav");
+  if (nav && nav.dataset.indicatorBound !== "1") {
+    nav.dataset.indicatorBound = "1";
+    const resync = () => syncHeaderIndicator(true);
+    window.addEventListener("resize", resync);
+    document.fonts?.ready?.then(resync).catch(() => {});
+  }
+
   document.querySelectorAll<HTMLButtonElement>("#category-nav .nav-btn[data-category]").forEach((btn) => {
     if (btn.dataset.navBound === "1") return;
     btn.dataset.navBound = "1";
@@ -84,10 +92,71 @@ export function bindHeaderNavigation(
   }
 }
 
+// Exact piecewise-linear easing exported from https://easingwizard.com/#0a1h3v145044
+export const WIZARD_LINEAR_EASING =
+  "linear(0, 0.013 1%, 0.051 2.2%, 0.404 9.8%, 0.51 12.6%, 0.602 15.5%, 0.683 18.7%, 0.754 22.2%, 0.813 26%, 0.861 30.2%, 0.9 34.8%, 0.931 40%, 0.972 52.7%, 0.992 70.2%, 1)";
+
+function getOrCreateNavIndicator(nav: HTMLElement): HTMLSpanElement {
+  let indicator = nav.querySelector<HTMLSpanElement>(":scope > .nav-indicator");
+  if (!indicator) {
+    indicator = document.createElement("span");
+    indicator.className = "nav-indicator";
+    indicator.setAttribute("aria-hidden", "true");
+    nav.appendChild(indicator);
+  }
+  return indicator;
+}
+
+function syncHeaderIndicator(immediate: boolean): void {
+  const nav = document.getElementById("category-nav");
+  if (!nav) return;
+
+  const activeBtn = nav.querySelector<HTMLElement>(".nav-btn[data-category].is-active");
+  const indicator = getOrCreateNavIndicator(nav);
+
+  if (!activeBtn || activeBtn.classList.contains("is-hidden-by-gate")) {
+    indicator.style.opacity = "0";
+    delete indicator.dataset.positioned;
+    return;
+  }
+
+  // Calculate coordinates relative to parent nav using getBoundingClientRect()
+  const navRect = nav.getBoundingClientRect();
+  const btnRect = activeBtn.getBoundingClientRect();
+
+  const targetWidth = btnRect.width;
+  if (targetWidth === 0) return;
+
+  const targetX = btnRect.left - navRect.left;
+  const targetY = btnRect.bottom - navRect.top + 2.5;
+
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const shouldSnap = immediate || reducedMotion || indicator.dataset.positioned !== "1";
+
+  if (shouldSnap) {
+    indicator.style.transition = "none";
+    indicator.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+    indicator.style.width = `${targetWidth}px`;
+    indicator.style.opacity = "1";
+    indicator.dataset.positioned = "1";
+    // Force reflow to flush snapshot immediately
+    void indicator.offsetWidth;
+    indicator.style.transition = "";
+    return;
+  }
+
+  // Normal transition: browser smoothly slides transform and width using custom Easing Wizard transition
+  indicator.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+  indicator.style.width = `${targetWidth}px`;
+  indicator.style.opacity = "1";
+  indicator.dataset.positioned = "1";
+}
+
 export function updateHeaderActiveCategory(category: MainCategory): void {
   document.querySelectorAll<HTMLElement>("#category-nav .nav-btn[data-category]").forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.category === category);
   });
+  syncHeaderIndicator(false);
 }
 
 export function applyHeaderCategoryLock(lockedCategory: ProjectCategory | null): void {
@@ -98,4 +167,5 @@ export function applyHeaderCategoryLock(lockedCategory: ProjectCategory | null):
   });
 
   document.getElementById("switch-area-btn")?.classList.toggle("is-visible", Boolean(lockedCategory));
+  syncHeaderIndicator(true);
 }

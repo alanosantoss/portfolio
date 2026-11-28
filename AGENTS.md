@@ -44,3 +44,125 @@ Antes de concluir qualquer alteração:
 ```bash
 npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e
 ```
+
+# DESIGN ENGINEERING SYSTEM
+
+## Mission
+Build production-ready interfaces with exceptional visual quality, consistency, usability, accessibility, and performance.
+Use Impeccable, Doop MCP, and Emil Kowalski skills as a coordinated design engineering workflow.
+
+## Source of Truth
+Always read:
+- `PRODUCT.md`
+- `DESIGN.md`
+- Existing design tokens (`src/styles/tokens.css`)
+- Existing UI components (`src/components/`)
+- Relevant application architecture (`docs/architecture.md`)
+
+Never introduce a conflicting visual language without explicit authorization.
+
+## Tool Responsibilities
+
+### Impeccable
+Use as the primary authority for:
+- Visual direction
+- Design systems
+- Typography
+- Color hierarchy
+- Spacing and composition
+- Responsive layouts
+- Accessibility
+- Interface consistency
+- Visual critique
+- Removal of generic AI-generated design patterns
+
+### Doop MCP
+Use as the visual prototyping environment.
+For new pages and substantial redesigns:
+1. Read the product and design documentation.
+2. Inspect the existing application.
+3. Load the Doop agent guide.
+4. Inspect the relevant canvas.
+5. Create desktop and mobile design alternatives.
+6. Render and inspect frame screenshots.
+7. Refine layout and visual hierarchy.
+8. Request human approval.
+9. Implement only approved designs.
+
+Do not approve designs on behalf of the user.
+Do not use prototype HTML as production code without adapting it to the existing application architecture.
+
+### Emil Kowalski Skills
+Use for:
+- Animation architecture
+- Interaction design
+- Microinteractions
+- Easing curves
+- Animation choreography
+- Gesture behavior
+- Mobile-native interactions
+- Animation performance
+- UI stress testing
+
+Prefer Emil's specialized animation guidance when general animation recommendations conflict.
+
+## Mandatory Design Workflow
+
+### Phase 1: Context
+Read `PRODUCT.md` and `DESIGN.md`.
+Understand the user task, existing components, design tokens, constraints, and application architecture.
+
+### Phase 2: Design Direction
+Use Impeccable to define the visual direction.
+Preserve established design decisions.
+
+### Phase 3: Prototyping
+Use Doop MCP for new screens or major redesigns.
+Create meaningful variations rather than superficial changes to the same layout.
+Inspect screenshots and iterate before implementation.
+Skip this phase for minor fixes and routine maintenance.
+
+### Phase 4: Implementation
+Implement approved designs using the project's existing framework, components, and architecture.
+Preserve existing business logic, APIs, and functionality.
+Use reusable components and centralized design tokens.
+
+### Phase 5: Interaction Engineering
+Load the relevant Emil Kowalski skills.
+Add purposeful motion, interaction feedback, transitions, and gesture behavior only where they improve usability.
+Respect `prefers-reduced-motion`.
+Avoid unnecessary animation dependencies.
+
+### Phase 6: Quality Assurance
+Use Impeccable to audit the implemented interface.
+Use `review-animations` and `animation-performance` to review interaction quality.
+Use `break-ui` to test edge cases.
+Verify:
+- Responsive layouts
+- Keyboard navigation
+- Accessibility
+- Loading states
+- Empty states
+- Error states
+- Long content
+- Visual consistency
+- Animation performance
+- Build and type checking
+
+### Phase 7: Design Memory
+Record approved design decisions in `DESIGN.md`.
+Use `learn-taste` to document recurring human corrections.
+Never overwrite established design rules without approval.
+
+## Conflict Resolution
+Apply the following priority:
+1. Explicit user requirements.
+2. Functional and accessibility requirements.
+3. Approved `DESIGN.md` and design tokens.
+4. Approved Doop frames.
+5. Impeccable visual design guidance.
+6. Emil Kowalski specialized interaction guidance.
+7. General framework conventions.
+
+For animation-specific decisions, prefer Emil Kowalski guidance when compatible with the approved design system.
+Do not load every skill for every task. Select only the skills relevant to the current work.

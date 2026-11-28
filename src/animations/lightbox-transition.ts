@@ -1,7 +1,4 @@
-import { registerIntroEases } from "./easing";
-import { CustomEase, ensureGsapPlugins, gsap } from "./gsap";
 import { hasValidRect } from "../utils/dom";
-import { prefersReducedMotion } from "../utils/media";
 
 export interface LightboxAnimationTargets {
   lightbox: HTMLElement;
@@ -12,33 +9,24 @@ export interface LightboxAnimationTargets {
 }
 
 let activeTransitionSurface: HTMLElement | null = null;
-let activeMasterTimeline: gsap.core.Timeline | null = null;
+let activeAnimations: Animation[] = [];
 
 export function killLightboxAnimations(
-  targets: Partial<LightboxAnimationTargets>,
-  originEl?: HTMLElement | null
+  _targets: Partial<LightboxAnimationTargets>,
+  _originEl?: HTMLElement | null
 ): void {
-  if (activeMasterTimeline) {
-    activeMasterTimeline.kill();
-    activeMasterTimeline = null;
-  }
+  activeAnimations.forEach((anim) => {
+    try {
+      anim.cancel();
+    } catch {
+      // Ignora erro se já finalizado
+    }
+  });
+  activeAnimations = [];
 
   if (activeTransitionSurface) {
     activeTransitionSurface.remove();
     activeTransitionSurface = null;
-  }
-
-  const elements = [
-    targets.lightbox,
-    targets.backdrop,
-    targets.stage,
-    targets.content,
-    targets.caption,
-    originEl
-  ].filter(Boolean);
-
-  if (elements.length > 0 && typeof gsap.killTweensOf === "function") {
-    gsap.killTweensOf(elements);
   }
 }
 
@@ -63,22 +51,18 @@ export function animateLightboxOpen(
     onComplete?: () => void;
   }
 ): void {
-  ensureGsapPlugins();
-  registerIntroEases();
-
-  const geomEase = CustomEase.get("lightboxGeometry") ? "lightboxGeometry" : "power3.inOut";
-  const opacEase = CustomEase.get("lightboxOpacity") ? "lightboxOpacity" : "power2.out";
-
   const backdropEl = targets.backdrop || targets.lightbox;
   targets.lightbox.classList.remove("controls-visible");
 
-  // Se reduzido motion ou sem card de origem válido
-  if (prefersReducedMotion() || !hasValidRect(originEl) || !hasValidRect(targets.content)) {
+  if (!hasValidRect(originEl) || !hasValidRect(targets.content)) {
     if (originEl) originEl.style.opacity = "1";
     targets.content.style.opacity = "1";
     targets.lightbox.classList.add("controls-visible");
-    gsap.set(backdropEl, { opacity: 1 });
-    if (targets.caption) gsap.set(targets.caption, { opacity: 1, y: 0 });
+    backdropEl.style.opacity = "1";
+    if (targets.caption) {
+      targets.caption.style.opacity = "1";
+      targets.caption.style.transform = "none";
+    }
     options?.onReadyToCrossfade?.();
     options?.onComplete?.();
     return;
@@ -87,14 +71,12 @@ export function animateLightboxOpen(
   const cardRect = originEl.getBoundingClientRect();
   const destRect = targets.content.getBoundingClientRect();
 
-  // Captura propriedades do card de origem
   const cardComputed = window.getComputedStyle(originEl);
-  const initialRadius = parseFloat(cardComputed.borderRadius) || 4;
+  const initialRadius = parseFloat(cardComputed.borderRadius) || 2;
 
   const destComputed = window.getComputedStyle(targets.content);
-  const destRadius = parseFloat(destComputed.borderRadius) || 8;
+  const destRadius = parseFloat(destComputed.borderRadius) || 2;
 
-  // Cria a superfície visual temporária independente
   const surface = document.createElement("div");
   surface.id = "lightbox-shared-surface";
   Object.assign(surface.style, {
@@ -104,12 +86,11 @@ export function animateLightboxOpen(
     width: `${cardRect.width}px`,
     height: `${cardRect.height}px`,
     borderRadius: `${initialRadius}px`,
+    zIndex: "102",
     overflow: "hidden",
-    zIndex: "9998",
+    boxShadow: "0 10px 30px rgba(0, 0, 0, 0.4)",
     pointerEvents: "none",
-    boxShadow: "0 12px 36px rgba(0, 0, 0, 0.6)",
-    backgroundColor: "#111111",
-    willChange: "left, top, width, height, border-radius, box-shadow"
+    willChange: "transform, width, height, border-radius, opacity"
   });
 
   const img = document.createElement("img");
@@ -127,78 +108,94 @@ export function animateLightboxOpen(
   document.body.appendChild(surface);
   activeTransitionSurface = surface;
 
-  // Preserva espaço do card original no masonry grid tornando-o invisível temporariamente
   originEl.style.opacity = "0";
-
-  // O container do lightbox fica invisível enquanto a superfície viaja
   targets.content.style.opacity = "0";
 
-  // Timeline com duração exata de ~450ms
-  const tl = gsap.timeline({
-    onComplete: () => {
-      activeMasterTimeline = null;
-      // Notifica para crossfade e remoção da superfície temporária
-      options?.onReadyToCrossfade?.();
-      options?.onComplete?.();
-    }
+  killLightboxAnimations(targets, originEl);
+
+  const geomEasing = "cubic-bezier(0.76, 0, 0.24, 1)";
+  const opacEasing = "cubic-bezier(0.76, 0, 0.24, 1)";
+
+  // 1. Backdrop fade in
+  const backdropAnim = backdropEl.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 450,
+    fill: "forwards",
+    easing: opacEasing
   });
-  activeMasterTimeline = tl;
+  activeAnimations.push(backdropAnim);
 
-  // 1. Escurecimento e desfoque progressivo do backdrop
-  tl.fromTo(
-    backdropEl,
-    { opacity: 0 },
-    { opacity: 1, duration: 0.45, ease: opacEase },
-    0
-  );
-
-  // 2. Interpolação geométrica da superfície visual
-  tl.to(
-    surface,
+  // 2. Surface geometry transform
+  const surfaceAnim = surface.animate(
+    [
+      {
+        left: `${cardRect.left}px`,
+        top: `${cardRect.top}px`,
+        width: `${cardRect.width}px`,
+        height: `${cardRect.height}px`,
+        borderRadius: `${initialRadius}px`,
+        boxShadow: "0 10px 30px rgba(0, 0, 0, 0.4)"
+      },
+      {
+        left: `${destRect.left}px`,
+        top: `${destRect.top}px`,
+        width: `${destRect.width}px`,
+        height: `${destRect.height}px`,
+        borderRadius: `${destRadius}px`,
+        boxShadow: "0 28px 70px rgba(0, 0, 0, 0.75)"
+      }
+    ],
     {
-      left: destRect.left,
-      top: destRect.top,
-      width: destRect.width,
-      height: destRect.height,
-      borderRadius: destRadius,
-      boxShadow: "0 28px 70px rgba(0, 0, 0, 0.75)",
-      duration: 0.45,
-      ease: geomEase
-    },
-    0
+      duration: 450,
+      fill: "forwards",
+      easing: geomEasing
+    }
   );
+  activeAnimations.push(surfaceAnim);
 
-  // 3. Revela legenda e controles ao final da transição (~0.32s)
+  // 3. Caption fade in
   if (targets.caption) {
-    tl.fromTo(
-      targets.caption,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 0.28, ease: opacEase },
-      0.3
+    const captionAnim = targets.caption.animate(
+      [
+        { opacity: 0, transform: "translateY(12px)" },
+        { opacity: 1, transform: "translateY(0)" }
+      ],
+      {
+        delay: 280,
+        duration: 280,
+        fill: "forwards",
+        easing: opacEasing
+      }
     );
+    activeAnimations.push(captionAnim);
   }
 
-  tl.add(() => {
+  surfaceAnim.onfinish = () => {
+    targets.content.style.opacity = "1";
     targets.lightbox.classList.add("controls-visible");
-  }, 0.35);
+    options?.onReadyToCrossfade?.();
+    options?.onComplete?.();
+  };
 }
 
-export function completeLightboxHandoff(
-  targets: LightboxAnimationTargets
-): void {
-  // Mostra o conteúdo real (iframe ou imagem)
-  targets.content.style.opacity = "1";
+export function completeLightboxHandoff(targets: LightboxAnimationTargets): void {
+  finishLightboxTransitionToIframe(targets);
+}
 
-  // Faz o crossfade suave e remove a superfície temporária se existir
+export function finishLightboxTransitionToIframe(targets: LightboxAnimationTargets): void {
+  const posterImg = targets.content.querySelector<HTMLElement>(".lightbox-poster");
+  if (posterImg) {
+    posterImg.classList.add("is-hidden");
+  }
+
   if (activeTransitionSurface) {
     const s = activeTransitionSurface;
     activeTransitionSurface = null;
-    gsap.to(s, {
-      opacity: 0,
-      duration: 0.18,
-      ease: "power2.out",
-      onComplete: () => s.remove()
+    const fadeOut = s.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 180,
+      fill: "forwards",
+      easing: "ease-out"
     });
+    fadeOut.onfinish = () => s.remove();
   }
 }
 
@@ -210,33 +207,27 @@ export function animateLightboxClose(
     posterUrl?: string;
   }
 ): void {
-  ensureGsapPlugins();
-  registerIntroEases();
-
-  const geomEase = CustomEase.get("lightboxGeometry") ? "lightboxGeometry" : "power3.inOut";
-  const opacEase = CustomEase.get("lightboxOpacity") ? "lightboxOpacity" : "power2.in";
-
   const backdropEl = targets.backdrop || targets.lightbox;
   targets.lightbox.classList.remove("controls-visible");
 
-  // Limpa qualquer superfície anterior
   if (activeTransitionSurface) {
     activeTransitionSurface.remove();
     activeTransitionSurface = null;
   }
 
-  // Se o card de origem não for mais visível ou não tiver geometria válida
-  const isOriginVisible = hasValidRect(originEl) && (originEl?.getBoundingClientRect().bottom ?? 0) > 0 &&
+  const isOriginVisible =
+    hasValidRect(originEl) &&
+    (originEl?.getBoundingClientRect().bottom ?? 0) > 0 &&
     (originEl?.getBoundingClientRect().top ?? 0) < window.innerHeight;
 
-  if (prefersReducedMotion() || !isOriginVisible || !originEl || !hasValidRect(targets.content)) {
+  if (!isOriginVisible || !originEl || !hasValidRect(targets.content)) {
     if (originEl) originEl.style.opacity = "1";
-    gsap.to(backdropEl, {
-      opacity: 0,
-      duration: 0.25,
-      ease: opacEase,
-      onComplete
+    const fade = backdropEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 250,
+      fill: "forwards",
+      easing: "ease-in"
     });
+    fade.onfinish = onComplete;
     return;
   }
 
@@ -244,31 +235,32 @@ export function animateLightboxClose(
   const currentMediaRect = targets.content.getBoundingClientRect();
 
   const originComputed = window.getComputedStyle(originEl);
-  const targetRadius = parseFloat(originComputed.borderRadius) || 4;
+  const targetRadius = parseFloat(originComputed.borderRadius) || 2;
 
   const currentComputed = window.getComputedStyle(targets.content);
-  const initialRadius = parseFloat(currentComputed.borderRadius) || 8;
+  const currentRadius = parseFloat(currentComputed.borderRadius) || 2;
 
-  // Cria a superfície de retorno sobre a posição do player
   const surface = document.createElement("div");
-  surface.id = "lightbox-shared-surface-close";
+  surface.id = "lightbox-shared-surface";
   Object.assign(surface.style, {
     position: "fixed",
     left: `${currentMediaRect.left}px`,
     top: `${currentMediaRect.top}px`,
     width: `${currentMediaRect.width}px`,
     height: `${currentMediaRect.height}px`,
-    borderRadius: `${initialRadius}px`,
+    borderRadius: `${currentRadius}px`,
+    zIndex: "102",
     overflow: "hidden",
-    zIndex: "9998",
-    pointerEvents: "none",
     boxShadow: "0 28px 70px rgba(0, 0, 0, 0.75)",
-    backgroundColor: "#111111",
-    willChange: "left, top, width, height, border-radius, box-shadow"
+    pointerEvents: "none",
+    willChange: "transform, width, height, border-radius, opacity"
   });
 
+  const posterFromDom = targets.content.querySelector<HTMLImageElement>(".lightbox-poster");
+  const posterSrc = options?.posterUrl || posterFromDom?.src || "";
+
   const img = document.createElement("img");
-  img.src = options?.posterUrl || "";
+  img.src = posterSrc;
   img.alt = "";
   img.setAttribute("aria-hidden", "true");
   Object.assign(img.style, {
@@ -282,59 +274,86 @@ export function animateLightboxClose(
   document.body.appendChild(surface);
   activeTransitionSurface = surface;
 
-  // Oculta o conteúdo interno do lightbox (player/iframe)
   targets.content.style.opacity = "0";
 
-  // Timeline de fechamento com duração de ~350ms
-  const tl = gsap.timeline({
-    onComplete: () => {
-      activeMasterTimeline = null;
-      if (activeTransitionSurface) {
-        activeTransitionSurface.remove();
-        activeTransitionSurface = null;
-      }
-      // Restaura visibilidade do card original
-      originEl.style.opacity = "1";
-      onComplete();
-    }
-  });
-  activeMasterTimeline = tl;
+  killLightboxAnimations(targets, originEl);
 
-  // Fade out do caption e controles imediatamente
+  const geomEasing = "cubic-bezier(0.76, 0, 0.24, 1)";
+  const opacEasing = "cubic-bezier(0.76, 0, 0.24, 1)";
+
   if (targets.caption) {
-    tl.to(targets.caption, { opacity: 0, y: 8, duration: 0.16, ease: opacEase }, 0);
+    const capAnim = targets.caption.animate(
+      [
+        { opacity: 1, transform: "translateY(0)" },
+        { opacity: 0, transform: "translateY(8px)" }
+      ],
+      {
+        duration: 160,
+        fill: "forwards",
+        easing: opacEasing
+      }
+    );
+    activeAnimations.push(capAnim);
   }
 
-  // Interpolação geométrica de volta ao card
-  tl.to(
-    surface,
+  const surfAnim = surface.animate(
+    [
+      {
+        left: `${currentMediaRect.left}px`,
+        top: `${currentMediaRect.top}px`,
+        width: `${currentMediaRect.width}px`,
+        height: `${currentMediaRect.height}px`,
+        borderRadius: `${currentRadius}px`,
+        boxShadow: "0 28px 70px rgba(0, 0, 0, 0.75)"
+      },
+      {
+        left: `${originRect.left}px`,
+        top: `${originRect.top}px`,
+        width: `${originRect.width}px`,
+        height: `${originRect.height}px`,
+        borderRadius: `${targetRadius}px`,
+        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)"
+      }
+    ],
     {
-      left: originRect.left,
-      top: originRect.top,
-      width: originRect.width,
-      height: originRect.height,
-      borderRadius: targetRadius,
-      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
-      duration: 0.35,
-      ease: geomEase
-    },
-    0
+      duration: 350,
+      fill: "forwards",
+      easing: geomEasing
+    }
   );
+  activeAnimations.push(surfAnim);
 
-  // Fade out progressivo do backdrop
-  tl.to(
-    backdropEl,
-    { opacity: 0, duration: 0.35, ease: opacEase },
-    0
-  );
+  const backdropAnim = backdropEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 350,
+    fill: "forwards",
+    easing: opacEasing
+  });
+  activeAnimations.push(backdropAnim);
+
+  surfAnim.onfinish = () => {
+    activeAnimations = [];
+    if (activeTransitionSurface) {
+      activeTransitionSurface.remove();
+      activeTransitionSurface = null;
+    }
+    originEl.style.opacity = "1";
+    onComplete();
+  };
 }
 
 export function animateLightboxStep(stage: HTMLElement | null, delta: number): void {
-  if (!stage || prefersReducedMotion()) return;
-  ensureGsapPlugins();
-  gsap.fromTo(
-    stage,
-    { x: delta >= 0 ? 28 : -28, opacity: 0.25 },
-    { x: 0, opacity: 1, duration: 0.32, ease: "power3.out", clearProps: "transform" }
-  );
+  if (!stage) return;
+  if (typeof stage.animate === "function") {
+    stage.animate(
+      [
+        { transform: `translateX(${delta >= 0 ? 28 : -28}px)`, opacity: 0.25 },
+        { transform: "translateX(0)", opacity: 1 }
+      ],
+      {
+        duration: 320,
+        fill: "forwards",
+        easing: "cubic-bezier(0.25, 1, 0.5, 1)"
+      }
+    );
+  }
 }

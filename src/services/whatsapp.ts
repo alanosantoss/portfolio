@@ -2,16 +2,16 @@ import { CONFIG } from "../core/config";
 import type { QuoteState } from "../types/app";
 
 export const QUOTE_SERVICE_LABELS: Record<string, string> = {
-  video: "Edição de vídeo",
-  design: "Design",
-  ia: "Soluções com IA"
+  video: "Audiovisual",
+  design: "Design & Direção Criativa",
+  ia: "Creative Technology"
 };
 
 export const QUOTE_FORMATS: Record<string, readonly string[]> = {
-  default: ["Reels / Shorts", "VSL", "Vídeo YouTube 16:9", "Artes / Thumbnails", "Solução com IA"],
-  video: ["Reels / Shorts", "VSL", "Vídeo YouTube 16:9", "Anúncio / Criativo", "Institucional"],
-  design: ["Artes Social Media", "Thumbnail YouTube", "Identidade Visual", "Grande Formato / Print"],
-  ia: ["Vídeo com IA", "Imagens / Renders IA", "Landing Page", "Automação / Sistema"]
+  default: ["Reels / Shorts", "Vídeo Comercial 16:9", "Identidade Visual", "Criação de Site / Landing Page", "Vídeo ou Visual com IA"],
+  video: ["Reels / Shorts", "Vídeo Comercial 16:9", "Motion Design", "Branded Content", "VSL / Institucional"],
+  design: ["Identidade Visual", "Direção de Arte", "Composição Editorial", "Campanha / Social Media"],
+  ia: ["Criação de Site / Landing Page", "Vídeo com IA", "Renders & Visuais com IA", "Automação / Ferramenta Digital"]
 };
 
 export function buildWhatsAppUrl(message: string = CONFIG.WHATSAPP_MESSAGE): string {

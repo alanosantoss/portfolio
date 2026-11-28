@@ -49,13 +49,13 @@
 }
 
 .welcome-eyebrow {
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #D8C5A3;
   margin-bottom: 12px;
   line-height: 16px;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .welcome-title {
@@ -81,17 +81,38 @@
 }
 
 .welcome-option {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
   gap: 8px;
-  padding: 20px 18px;
-  background: #1d1d1d;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  padding: 20px 18px 34px;
+  background: var(--color-surface, #1d1d1d);
+  border: 1px solid var(--color-border-strong, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
   transition: border-color var(--transition), background var(--transition),
     transform var(--transition);
+}
+
+.welcome-option-icon {
+  display: inline-flex;
+  color: #D8C5A3;
+  margin-bottom: 4px;
+}
+
+.welcome-option-arrow {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary, #A6A6A6);
+  transition: transform var(--transition), color var(--transition);
+}
+
+.welcome-option:hover .welcome-option-arrow {
+  transform: translate(2px, -2px);
+  color: var(--color-text-primary, #CFCFCF);
 }
 
 .welcome-option.is-selected {
@@ -134,20 +155,24 @@
   .welcome-gate {
     padding: 16px;
   }
+
   .welcome-card {
     max-height: calc(100dvh - 32px);
     padding: 30px 20px 20px;
   }
+
   .welcome-options {
     grid-template-columns: 1fr;
     gap: 10px;
     margin-bottom: 14px;
   }
+
   .welcome-option {
     min-height: 0;
     gap: 5px;
     padding: 13px 15px;
   }
+
   .welcome-close {
     top: 9px;
     right: 9px;
