@@ -144,20 +144,6 @@ window.DEFAULT_PROJECTS = [
   {
     "type": "video",
     "category": "video",
-    "id": "d0lB2d-NJxc",
-    "title": "Fita Anti-inflamatória",
-    "aspect": "9:16",
-    "ratio": "ratio-9-16",
-    "tags": [
-      "saude"
-    ],
-    "slug": "fita-anti-inflamatoria",
-    "featured": false,
-    "caseStudy": false
-  },
-  {
-    "type": "video",
-    "category": "video",
     "id": "cC3g1TvjrX0",
     "title": "Real Estate — Imobiliário",
     "aspect": "16:9",
@@ -168,6 +154,20 @@ window.DEFAULT_PROJECTS = [
       "imobiliario"
     ],
     "slug": "real-estate-imobiliario",
+    "featured": false,
+    "caseStudy": false
+  },
+  {
+    "type": "video",
+    "category": "video",
+    "id": "d0lB2d-NJxc",
+    "title": "Fita Anti-inflamatória",
+    "aspect": "9:16",
+    "ratio": "ratio-9-16",
+    "tags": [
+      "saude"
+    ],
+    "slug": "fita-anti-inflamatoria",
     "featured": false,
     "caseStudy": false
   },
@@ -189,20 +189,6 @@ window.DEFAULT_PROJECTS = [
   {
     "type": "video",
     "category": "video",
-    "id": "XA4FV8KgbBc",
-    "title": "Crises de rinite",
-    "aspect": "9:16",
-    "ratio": "ratio-9-16",
-    "tags": [
-      "saude"
-    ],
-    "slug": "crises-de-rinite",
-    "featured": false,
-    "caseStudy": false
-  },
-  {
-    "type": "video",
-    "category": "video",
     "id": "RMzjHJD_CYM",
     "title": "Dr. Ana Nutri — Conteúdo 05",
     "aspect": "9:16",
@@ -212,6 +198,21 @@ window.DEFAULT_PROJECTS = [
       "institucional"
     ],
     "slug": "dr-ana-nutri-conteudo-05",
+    "featured": false,
+    "caseStudy": false
+  },
+  {
+    "type": "video",
+    "category": "video",
+    "id": "0GgqcRnrNhs",
+    "title": "Social Media — Ritmo",
+    "aspect": "9:16",
+    "ratio": "ratio-9-16",
+    "tags": [
+      "saude",
+      "comercial"
+    ],
+    "slug": "social-media-ritmo",
     "featured": false,
     "caseStudy": false
   },
@@ -305,6 +306,20 @@ window.DEFAULT_PROJECTS = [
     "caseStudy": false
   },
   {
+    "type": "video",
+    "category": "video",
+    "id": "XA4FV8KgbBc",
+    "title": "Crises de rinite",
+    "aspect": "9:16",
+    "ratio": "ratio-9-16",
+    "tags": [
+      "saude"
+    ],
+    "slug": "crises-de-rinite",
+    "featured": false,
+    "caseStudy": false
+  },
+  {
     "type": "design",
     "category": "design",
     "title": "Color Grading & Pós-Produção",
@@ -389,21 +404,6 @@ window.DEFAULT_PROJECTS = [
       "fitness"
     ],
     "slug": "social-media-retencao",
-    "featured": false,
-    "caseStudy": false
-  },
-  {
-    "type": "video",
-    "category": "video",
-    "id": "0GgqcRnrNhs",
-    "title": "Social Media — Ritmo",
-    "aspect": "9:16",
-    "ratio": "ratio-9-16",
-    "tags": [
-      "saude",
-      "comercial"
-    ],
-    "slug": "social-media-ritmo",
     "featured": false,
     "caseStudy": false
   },
