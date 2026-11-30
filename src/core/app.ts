@@ -18,7 +18,6 @@ import { INTRO_STATES, type IntroState } from "../types/app";
 import type { MainCategory, ProjectCategory, ProjectItem } from "../types/project";
 import { getRequiredElement } from "../utils/dom";
 import { getColumnCount, prefersReducedMotion } from "../utils/media";
-import { VALID_CATEGORIES } from "./config";
 import { bindLocationSync, parseHashRoute, pushCategoryHash, pushProjectHash } from "./router";
 import { getState, setState } from "./state";
 
@@ -28,8 +27,9 @@ let lastColumnCount = 4;
 let activeCaseStudyEl: HTMLElement | null = null;
 
 export function applyCategoryLock(category: ProjectCategory | null): void {
-  setState({ lockedCategory: category });
-  applyHeaderCategoryLock(category);
+  const publicCategory = category === "video" ? category : null;
+  setState({ lockedCategory: publicCategory });
+  applyHeaderCategoryLock(publicCategory);
 }
 
 const lightboxController = createLightboxController(
@@ -150,7 +150,7 @@ function updateFiltersView(): void {
 }
 
 export function setCategory(category: MainCategory, updateHash = true): void {
-  const targetCategory: MainCategory = VALID_CATEGORIES.includes(category) ? category : "home";
+  const targetCategory: MainCategory = category === "sobre" ? "sobre" : "video";
   setState({
     activeCategory: targetCategory,
     activeSubFilter: "all"
@@ -181,12 +181,18 @@ export function setSubFilter(subfilter: string): void {
 
 function registerGlobalEvents(): void {
   const unbindLocation = bindLocationSync((route) => {
+    if (route.redirect) pushCategoryHash(route.category);
+
     if (route.projectSlug) {
       const proj = getProjectBySlug(route.projectSlug);
       if (proj) {
         openProjectCaseStudy(proj);
         return;
       }
+      if (activeCaseStudyEl) closeActiveCaseStudy();
+      pushCategoryHash("video");
+      if (getState().activeCategory !== "video") setCategory("video", false);
+      return;
     } else if (activeCaseStudyEl) {
       closeActiveCaseStudy();
     }
@@ -294,6 +300,7 @@ export function initApp(): void {
     const projects = getProjectsList();
     const initialRoute = parseHashRoute(window.location.hash);
     const initialCategory = initialRoute.category;
+    if (initialRoute.redirect) pushCategoryHash(initialCategory);
 
     initHeaderContacts((trigger) => quoteModalController.open(trigger));
     quoteModalController.init();
@@ -312,6 +319,8 @@ export function initApp(): void {
       const proj = getProjectBySlug(initialRoute.projectSlug);
       if (proj) {
         openProjectCaseStudy(proj);
+      } else {
+        pushCategoryHash("video");
       }
       return;
     }

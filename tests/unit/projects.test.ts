@@ -27,10 +27,10 @@ describe("projects service", () => {
   });
 
   it("falls back safely to window.DEFAULT_PROJECTS when localStorage is empty or invalid", () => {
-    expect(getProjectsList()).toHaveLength(SAMPLE_PROJECTS.length);
+    expect(getProjectsList().every((project) => project.category === "video")).toBe(true);
 
     localStorage.setItem(STORAGE_KEYS.PROJECTS, "invalid-json");
-    expect(getProjectsList()).toHaveLength(SAMPLE_PROJECTS.length);
+    expect(getProjectsList().every((project) => project.category === "video")).toBe(true);
   });
 
   it("filters out hidden projects and applies category/subfilter", () => {
@@ -43,8 +43,9 @@ describe("projects service", () => {
     const visible = getProjectsList();
     expect(visible.some((p) => p.title === "Oculto")).toBe(false);
 
-    expect(filterProjects(visible, "ia", "all")).toHaveLength(1);
+    expect(filterProjects(visible, "ia", "all")).toHaveLength(0);
     expect(filterProjects(visible, "video", "saude")).toHaveLength(2);
+    expect(visible.every((project) => project.category === "video")).toBe(true);
   });
 
   it("qualifies subcategories only when >= 2 tags have >= 2 items", () => {

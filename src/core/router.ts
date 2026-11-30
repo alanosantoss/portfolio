@@ -4,6 +4,7 @@ import { VALID_CATEGORIES } from "./config";
 export interface ParsedRoute {
   category: MainCategory;
   projectSlug?: string;
+  redirect?: boolean;
 }
 
 export function parseHashRoute(rawHash: string): ParsedRoute {
@@ -12,7 +13,11 @@ export function parseHashRoute(rawHash: string): ParsedRoute {
 
   if (cleaned.startsWith("project/")) {
     const slug = cleaned.replace(/^project\//, "").trim();
-    return { category: "home", projectSlug: slug };
+    return { category: "video", projectSlug: slug };
+  }
+
+  if (["home", "design", "ia"].includes(cleaned.toLowerCase())) {
+    return { category: "video", redirect: true };
   }
 
   if ((VALID_CATEGORIES as readonly string[]).includes(cleaned.toLowerCase())) {

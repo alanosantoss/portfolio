@@ -84,7 +84,7 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
     setSessionStorageItem(STORAGE_KEYS.WELCOME_SEEN, "1");
 
     const prepareDestination = () => {
-      if (category) {
+      if (category === "video") {
         setSessionStorageItem(STORAGE_KEYS.WELCOME_CAT, category);
         callbacks.onCategoryLock(category);
         callbacks.onSelectCategory(category, true);
@@ -139,9 +139,10 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
 
     const seen = getSessionStorageItem(STORAGE_KEYS.WELCOME_SEEN) === "1";
     const savedCat = getSessionStorageItem(STORAGE_KEYS.WELCOME_CAT) || "";
-    const hasSavedCat = savedCat === "video" || savedCat === "design" || savedCat === "ia";
+    const hasSavedCat = savedCat === "video";
+    if (savedCat && !hasSavedCat) removeSessionStorageItem(STORAGE_KEYS.WELCOME_CAT);
 
-    if (seen || ["video", "design", "ia", "sobre"].includes(initialCategory)) {
+    if (seen || ["video", "sobre"].includes(initialCategory)) {
       if (hasSavedCat) {
         callbacks.onCategoryLock(savedCat as ProjectCategory);
       }

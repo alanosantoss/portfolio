@@ -15,6 +15,8 @@ export const VALID_CATEGORIES: readonly MainCategory[] = [
   "sobre"
 ];
 
+export const ENABLED_PUBLIC_PROJECT_CATEGORIES: readonly ProjectCategory[] = ["video"];
+
 export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
   video: "Audiovisual",
   design: "Design & Direção Criativa",

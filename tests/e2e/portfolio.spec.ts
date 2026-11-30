@@ -1,6 +1,22 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Portfolio E2E", () => {
+  test("temporarily disabled design and technology routes only expose Audiovisual", async ({ page }) => {
+    await page.goto("/index.html#design", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/#video$/);
+    await expect(page.locator('#category-nav [data-category="design"]')).toHaveCount(0);
+    await expect(page.locator('#category-nav [data-category="ia"]')).toHaveCount(0);
+    await expect(page.locator('#category-nav [data-category="home"]')).toHaveCount(0);
+    await expect(page.locator("#gallery-grid .masonry-item")).not.toHaveCount(0);
+
+    await page.goto("/index.html#project/cenario-editorial-ia-generativa", {
+      waitUntil: "domcontentloaded"
+    });
+    await expect(page).toHaveURL(/#video$/);
+    await expect(page.locator(".case-study-overlay")).toHaveCount(0);
+    await expect(page.getByText("Cenário Editorial — IA Generativa")).toHaveCount(0);
+  });
+
   test("first visit plays complete intro into welcome gate (no-preference), selects area, and persists on reload", async ({
     page
   }) => {

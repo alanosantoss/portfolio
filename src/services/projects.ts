@@ -1,4 +1,4 @@
-import { INTRO_CONFIG, SUBCATEGORIES } from "../core/config";
+import { ENABLED_PUBLIC_PROJECT_CATEGORIES, INTRO_CONFIG, SUBCATEGORIES } from "../core/config";
 import type {
   MainCategory,
   ProjectCategory,
@@ -100,13 +100,17 @@ export function getAllProjects(): ProjectItem[] {
 }
 
 export function getProjectsList(): ProjectItem[] {
-  return getAllProjects().filter((item) => item.visible !== false);
+  return getAllProjects().filter(
+    (item) =>
+      item.visible !== false &&
+      ENABLED_PUBLIC_PROJECT_CATEGORIES.includes(item.category)
+  );
 }
 
 export function getProjectBySlug(slugOrId: string): ProjectItem | undefined {
   const clean = (slugOrId || "").toLowerCase().trim();
   if (!clean) return undefined;
-  const list = getAllProjects();
+  const list = getProjectsList();
   return list.find(
     (item) =>
       (item.slug && item.slug.toLowerCase() === clean) ||
@@ -132,7 +136,11 @@ export function filterProjects(
 ): ProjectItem[] {
   let list = projects;
 
-  if (category !== "home" && category !== "sobre") {
+  if (category === "home" || category === "sobre") {
+    list = list.filter((item) => ENABLED_PUBLIC_PROJECT_CATEGORIES.includes(item.category));
+  } else if (!ENABLED_PUBLIC_PROJECT_CATEGORIES.includes(category as ProjectCategory)) {
+    return [];
+  } else {
     list = list.filter((item) => item.category === category);
   }
 
@@ -147,7 +155,11 @@ export function getQualifiedSubcategories(
   category: MainCategory,
   projects: ProjectItem[]
 ): SubcategoryOption[] {
-  if (category === "home" || category === "sobre") return [];
+  if (
+    category === "home" ||
+    category === "sobre" ||
+    !ENABLED_PUBLIC_PROJECT_CATEGORIES.includes(category as ProjectCategory)
+  ) return [];
 
   const candidates = SUBCATEGORIES[category as ProjectCategory] || [];
   const categoryItems = projects.filter((item) => item.category === category);
