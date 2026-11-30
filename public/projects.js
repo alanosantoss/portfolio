@@ -319,22 +319,6 @@ window.DEFAULT_PROJECTS = [
     "caseStudy": false
   },
   {
-    "type": "video",
-    "category": "video",
-    "id": "Gau-fbkBrrw",
-    "title": "UGC Campaigns - Brazil",
-    "aspect": "9:16",
-    "ratio": "ratio-9-16",
-    "tags": [
-      "saude",
-      "comercial",
-      "ugc"
-    ],
-    "slug": "ugc-campaigns-brazil",
-    "featured": false,
-    "caseStudy": false
-  },
-  {
     "type": "design",
     "category": "design",
     "title": "Direção Visual & Composição — Photoshop",
@@ -345,21 +329,6 @@ window.DEFAULT_PROJECTS = [
       "comercial"
     ],
     "slug": "direcao-visual-composicao-photoshop",
-    "featured": false,
-    "caseStudy": false
-  },
-  {
-    "type": "video",
-    "category": "video",
-    "id": "U45LaKKHQkU",
-    "title": "Social Media — Retenção",
-    "aspect": "9:16",
-    "ratio": "ratio-9-16",
-    "tags": [
-      "saude",
-      "fitness"
-    ],
-    "slug": "social-media-retencao",
     "featured": false,
     "caseStudy": false
   },
@@ -404,6 +373,37 @@ window.DEFAULT_PROJECTS = [
       "comercial"
     ],
     "slug": "social-media-ritmo",
+    "featured": false,
+    "caseStudy": false
+  },
+  {
+    "type": "video",
+    "category": "video",
+    "id": "Gau-fbkBrrw",
+    "title": "UGC Campaigns - Brazil",
+    "aspect": "9:16",
+    "ratio": "ratio-9-16",
+    "tags": [
+      "saude",
+      "comercial",
+      "ugc"
+    ],
+    "slug": "ugc-campaigns-brazil",
+    "featured": false,
+    "caseStudy": false
+  },
+  {
+    "type": "video",
+    "category": "video",
+    "id": "U45LaKKHQkU",
+    "title": "Social Media — Retenção",
+    "aspect": "9:16",
+    "ratio": "ratio-9-16",
+    "tags": [
+      "saude",
+      "fitness"
+    ],
+    "slug": "social-media-retencao",
     "featured": false,
     "caseStudy": false
   },
