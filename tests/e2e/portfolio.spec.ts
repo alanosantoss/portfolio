@@ -126,6 +126,9 @@ test.describe("Portfolio E2E", () => {
     await page.click('.nav-btn[data-category="sobre"]');
     await expect(page).toHaveURL(/#sobre$/);
     await expect(page.locator("#about-section")).toHaveClass(/is-visible/);
+    await expect(page.getByRole("heading", { name: "Como o trabalho acontece" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Prazos e agenda" })).toBeVisible();
+    await expect(page.locator("#about-quote-context")).toHaveText("Enviar contexto");
 
     await page.goBack();
     await expect(page).toHaveURL(/#video$/);
@@ -225,6 +228,11 @@ test.describe("Portfolio E2E", () => {
 
     await page.goto("/index.html#video");
     await expect(page.locator(".masonry-col")).toHaveCount(2);
+    await page.click('.nav-btn[data-category="sobre"]');
+    await expect(page.getByRole("heading", { name: "Como o trabalho acontece" })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
 
     await context.close();
   });
