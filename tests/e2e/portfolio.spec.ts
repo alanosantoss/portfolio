@@ -35,6 +35,7 @@ test.describe("Portfolio E2E", () => {
     // Aguarda conclusão da animação completa -> gate abre e overlay é removido
     await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/, { timeout: 6000 });
     await expect(page.locator("#intro-overlay")).toHaveCount(0);
+    await expect(page.locator("#gate-brand")).toHaveText("ALAN SIMPLICIO");
 
     await page.click('[data-welcome-cat="video"]');
     await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/, { timeout: 3000 });
