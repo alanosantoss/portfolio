@@ -364,21 +364,6 @@ window.DEFAULT_PROJECTS = [
   {
     "type": "video",
     "category": "video",
-    "id": "0GgqcRnrNhs",
-    "title": "Social Media — Ritmo",
-    "aspect": "9:16",
-    "ratio": "ratio-9-16",
-    "tags": [
-      "saude",
-      "comercial"
-    ],
-    "slug": "social-media-ritmo",
-    "featured": false,
-    "caseStudy": false
-  },
-  {
-    "type": "video",
-    "category": "video",
     "id": "Gau-fbkBrrw",
     "title": "UGC Campaigns - Brazil",
     "aspect": "9:16",
@@ -404,6 +389,21 @@ window.DEFAULT_PROJECTS = [
       "fitness"
     ],
     "slug": "social-media-retencao",
+    "featured": false,
+    "caseStudy": false
+  },
+  {
+    "type": "video",
+    "category": "video",
+    "id": "0GgqcRnrNhs",
+    "title": "Social Media — Ritmo",
+    "aspect": "9:16",
+    "ratio": "ratio-9-16",
+    "tags": [
+      "saude",
+      "comercial"
+    ],
+    "slug": "social-media-ritmo",
     "featured": false,
     "caseStudy": false
   },
