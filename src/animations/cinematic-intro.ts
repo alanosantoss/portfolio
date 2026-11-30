@@ -61,7 +61,6 @@ export function ensureIntroOverlayDom(): HTMLElement {
       <div id="morph-surface" class="intro-window">
         <div id="reel-mask" class="intro-reel-mask">
           <div id="reel-track" class="intro-reel-track"></div>
-          <div id="reel-shade" class="intro-reel-shade"></div>
         </div>
       </div>
     `;
@@ -81,7 +80,6 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
   const shell = (document.getElementById("morph-surface") || document.getElementById("intro-window")) as HTMLElement | null;
   const mask = (document.getElementById("reel-mask") || document.getElementById("intro-reel-mask")) as HTMLElement | null;
   const track = (document.getElementById("reel-track") || document.getElementById("intro-reel-track")) as HTMLElement | null;
-  const shade = (document.getElementById("reel-shade") || document.getElementById("intro-reel-shade")) as HTMLElement | null;
   const backdrop = (document.getElementById("backdrop") || document.querySelector(".site-backdrop")) as HTMLElement | null;
   const gate = document.getElementById("welcome-gate");
   const welcomeCard = gate?.querySelector<HTMLElement>(".welcome-card") ?? null;
@@ -114,10 +112,10 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
 
   const hasPending = rootEl.classList.contains("intro-pending");
   const hasElements = Boolean(
-    overlay && shell && mask && track && shade && gate && welcomeCard && gateBrand && backdrop
+    overlay && shell && mask && track && gate && welcomeCard && gateBrand && backdrop
   );
 
-  if (!hasPending || !hasElements || !overlay || !shell || !mask || !track || !shade || !gate || !welcomeCard || !gateBrand || !backdrop) {
+  if (!hasPending || !hasElements || !overlay || !shell || !mask || !track || !gate || !welcomeCard || !gateBrand || !backdrop) {
     cleanupAndFallback(`shouldRun=false (pending=${String(hasPending)}, dom=${String(hasElements)})`);
     return;
   }
@@ -268,8 +266,6 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
 
         mask.style.opacity = String(revealEase(segment(t, PHASE.line, PHASE.line + 0.18)) * (1 - fade));
         track.style.transform = `translate3d(0, ${-r * h * (frameCount - 1)}px, 0)`;
-        shade.style.opacity = String(1 - fade);
-
         const bg = smoothEase(segment(t, PHASE.transition + 0.02, PHASE.morph));
         const tone = Math.round(mix(18, 11, bg));
         backdrop.style.backgroundColor = `rgb(${tone}, ${tone}, ${tone})`;
