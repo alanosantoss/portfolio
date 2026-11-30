@@ -17,9 +17,11 @@ interface ProjectItem {
 }
 ```
 
+O `public/projects.js` é a fonte online da lista: o admin carrega a versão atual de `main` e, ao salvar, grava a lista nesse arquivo pela API do GitHub. O site público também busca o arquivo online ao iniciar e usa a cópia incluída no build se a rede estiver indisponível. A ordem do array define a ordem dos vídeos no grid.
+
 ## Chaves de Armazenamento
 - `localStorage`:
-  - `portfolio_projects`: Lista editada pelo painel admin (sincronizada entre abas via evento `storage`).
+  - `portfolio_projects_v2` / `portfolio_projects`: cópia local e alterações pendentes do painel admin.
   - `portfolio_gh_token`: Token do GitHub salvo apenas localmente pelo usuário no painel admin.
 - `sessionStorage`:
   - `portfolio_intro_seen`: `"1"` após conclusão da introdução cinematográfica.

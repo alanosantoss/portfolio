@@ -1,6 +1,17 @@
 import { expect, test } from "@playwright/test";
+import { SAMPLE_PROJECTS } from "../fixtures/projects";
 
 test.describe("Portfolio E2E", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("https://raw.githubusercontent.com/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "text/javascript",
+        body: `window.DEFAULT_PROJECTS = ${JSON.stringify(SAMPLE_PROJECTS)};`
+      })
+    );
+  });
+
   test("temporarily disabled design and technology routes only expose Audiovisual", async ({ page }) => {
     await page.goto("/index.html#design", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/#video$/);
@@ -8,6 +19,9 @@ test.describe("Portfolio E2E", () => {
     await expect(page.locator('#category-nav [data-category="ia"]')).toHaveCount(0);
     await expect(page.locator('#category-nav [data-category="home"]')).toHaveCount(0);
     await expect(page.locator("#gallery-grid .masonry-item")).not.toHaveCount(0);
+    await expect(page.locator("#gallery-grid .masonry-item").first()).toContainText(
+      "Social Media — Edição Dinâmica"
+    );
 
     await page.goto("/index.html#project/cenario-editorial-ia-generativa", {
       waitUntil: "domcontentloaded"
@@ -144,8 +158,9 @@ test.describe("Portfolio E2E", () => {
 
     await page.goto("/admin.html");
     await expect(page.locator(".admin-card").first()).toBeVisible();
+    await expect(page.locator("#save-status")).toHaveText("● Dados online carregados");
 
-    await page.fill("#search-input", "Antioxidantes");
+    await page.fill("#search-input", "Aesthetic Gym");
     await expect(page.locator(".admin-card")).toHaveCount(1);
 
     await page.click("#btn-add");
@@ -154,6 +169,52 @@ test.describe("Portfolio E2E", () => {
     await expect(page.locator("#item-modal")).not.toHaveClass(/is-open/);
 
     expect(errors).toEqual([]);
+  });
+
+  test("online admin saves the reordered list without a Pages deployment", async ({ page }) => {
+    let savedSource = "";
+    await page.addInitScript(() => localStorage.setItem("portfolio_gh_token", "test-token"));
+    await page.route("**/api/save-git", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.route(
+      "https://api.github.com/repos/alansimpliciobr/portfolio/contents/public/projects.js",
+      async (route) => {
+        const request = route.request();
+        const corsHeaders = {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "authorization, accept, content-type",
+          "access-control-allow-methods": "GET, PUT, OPTIONS"
+        };
+
+        if (request.method() === "OPTIONS") {
+          await route.fulfill({ status: 204, headers: corsHeaders });
+          return;
+        }
+        if (request.method() === "GET") {
+          await route.fulfill({
+            status: 200,
+            headers: corsHeaders,
+            contentType: "application/json",
+            body: JSON.stringify({ sha: "test-sha" })
+          });
+          return;
+        }
+
+        const body = request.postDataJSON() as { content: string };
+        savedSource = Buffer.from(body.content, "base64").toString("utf8");
+        await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: "{}" });
+      }
+    );
+
+    await page.goto("/admin.html");
+    const firstCard = page.locator(".admin-card").first();
+    const originalFirstTitle = await firstCard.locator(".card-title").textContent();
+    await firstCard.locator(".btn-move-down").click();
+    await page.click("#btn-save");
+
+    await expect(page.locator("#save-status")).toHaveText("● Salvo online");
+    expect(savedSource.indexOf("Social Media — Cortes")).toBeLessThan(
+      savedSource.indexOf(originalFirstTitle || "")
+    );
   });
 
   test("responsive 2-column mobile layout displays correctly", async ({ browser }) => {

@@ -10,6 +10,11 @@ import { getLocalStorageItem, STORAGE_KEYS } from "./storage";
 
 const VALID_TYPES = new Set(["video", "design"]);
 const VALID_PROJECT_CATEGORIES = new Set(["video", "design", "ia"]);
+let remoteProjects: ProjectItem[] | null = null;
+
+export function setRemoteProjects(projects: ProjectItem[] | null): void {
+  remoteProjects = projects;
+}
 
 export function isValidProjectItem(item: unknown): item is ProjectItem {
   if (!item || typeof item !== "object" || Array.isArray(item)) return false;
@@ -79,11 +84,13 @@ export function normalizeProjectItem(item: ProjectItem): ProjectItem {
 }
 
 export function getDefaultProjects(): ProjectItem[] {
+  if (remoteProjects) return remoteProjects;
   const defaults = Array.isArray(window.DEFAULT_PROJECTS) ? window.DEFAULT_PROJECTS : [];
   return defaults.filter(isValidProjectItem).map(normalizeProjectItem);
 }
 
 export function getAllProjects(): ProjectItem[] {
+  if (remoteProjects) return remoteProjects;
   const stored = getLocalStorageItem(STORAGE_KEYS.PROJECTS);
   if (stored) {
     try {

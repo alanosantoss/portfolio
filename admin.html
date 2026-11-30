@@ -38,9 +38,9 @@
           Adicionar Vídeo
         </button>
 
-        <button id="btn-save" class="btn btn-accent" type="button" title="Salva e envia diretamente para o GitHub (git push)">
+        <button id="btn-save" class="btn btn-accent" type="button" title="Salva a ordem online sem publicar um novo deploy do site">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-          <span id="btn-save-text">Salvar no Git</span>
+          <span id="btn-save-text">Salvar alterações</span>
         </button>
 
         <button id="btn-github-settings" class="btn" type="button" title="Configurar Token do GitHub para envio direto">
@@ -66,11 +66,10 @@
     <!-- Banner de Orientação -->
     <div class="info-banner">
       <div class="info-text">
-        <strong>⠿ Arraste e Solte:</strong> Clique e arraste os cards para reorganizar a ordem de exibição exata no portfólio.
-        Use os botões de ligar/desligar para ocultar ou exibir itens sem precisar deletá-los.
-        <br><span style="color: #a3a3a3; font-size: 0.8rem; margin-top: 4px; display: inline-block;">💡 <strong>Dica de Exibição:</strong> A aba <code>home</code> exibe todos os projetos juntos nesta ordem exata. As abas <code>vídeo</code>, <code>design</code> e <code>ia</code> filtram apenas os itens da categoria correspondente.</span>
+        <strong>⠿ Arraste e solte:</strong> Reordene os vídeos e clique em <strong>Salvar alterações</strong> para atualizar o site.
+        A lista é carregada online; mudanças de conteúdo não precisam publicar outro deploy do site.
       </div>
-      <span id="save-status" style="font-size: 0.78rem; color: #4ade80;">● Sincronizado</span>
+      <span id="save-status" style="font-size: 0.78rem; color: #a3a3a3;">Carregando lista online…</span>
     </div>
 
     <!-- Barra de Filtro e Busca -->
@@ -251,14 +250,14 @@
   <div id="code-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width: 680px;">
       <div class="modal-header">
-        <h3 class="modal-title">Código para Commit Permanente no GitHub</h3>
+        <h3 class="modal-title">Exportar lista de projetos</h3>
         <button id="code-modal-close" class="modal-close" type="button" aria-label="Fechar">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
       <div class="modal-body">
         <p style="font-size: 0.84rem; color: #d4d4d4; line-height: 1.5;">
-          Suas alterações já estão ativas no seu navegador! Para publicar no GitHub Pages manualmente, substitua o conteúdo do arquivo <code>projects.js</code> pelo código abaixo:
+          Copie o conteúdo abaixo caso queira exportar ou guardar uma cópia da lista de projetos:
         </p>
         <textarea id="code-output" class="code-textarea" readonly></textarea>
       </div>
@@ -274,14 +273,14 @@
   <div id="github-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width: 520px;">
       <div class="modal-header">
-        <h3 class="modal-title">Conectar ao GitHub (Salvar com 1 Clique)</h3>
+        <h3 class="modal-title">Conectar GitHub para salvar online</h3>
         <button id="github-modal-close" class="modal-close" type="button" aria-label="Fechar">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
       <div class="modal-body">
         <p style="font-size: 0.84rem; color: #cccccc; line-height: 1.5;">
-          Para que o botão <strong>Salvar no Git</strong> envie suas alterações em <code>projects.js</code> direto para o repositório, informe um <strong>GitHub Token</strong> (salvo apenas neste navegador):
+          Para salvar a ordem e o conteúdo do portfólio online, informe um <strong>GitHub Token</strong>. Ele atualiza a lista de dados; o GitHub Pages lê essa lista sem precisar rodar um novo deploy. O token fica salvo apenas neste navegador:
         </p>
 
         <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--surface-border); border-radius: 6px; padding: 12px; font-size: 0.8rem; line-height: 1.5; color: #a3a3a3;">

@@ -13,7 +13,7 @@ Portfólio editorial minimalista de **Alan Oliveira** focado em **edição de v�
 - **Player Cinema (Lightbox)**: reprodução de vídeos do YouTube, navegação entre projetos e exibição de case study.
 - **Comparador Antes/Depois**: visualização interativa de evolução visual.
 - **Orçamento contextual (Quote Modal + WhatsApp)**: envio de solicitação com contexto do projeto/serviço.
-- **Painel Admin (`admin.html`)**: gerenciamento de projetos em `public/projects.js` via servidor local (`scripts/server.js`) ou GitHub API.
+- **Painel Admin (`admin.html`)**: reordenação e gerenciamento online de projetos em `public/projects.js` pela API do GitHub, sem republicar o GitHub Pages para mudanças no catálogo.
 
 ## Stack e Restrições
 - **Frontend**: Vanilla TypeScript (strict), HTML MPA (`index.html`, `admin.html`), CSS modular com Design Tokens.

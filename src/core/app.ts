@@ -25,6 +25,7 @@ let initialized = false;
 let cleanupListeners: Array<() => void> = [];
 let lastColumnCount = 4;
 let activeCaseStudyEl: HTMLElement | null = null;
+let galleryTransitionPending = false;
 
 export function applyCategoryLock(category: ProjectCategory | null): void {
   const publicCategory = category === "video" ? category : null;
@@ -162,11 +163,26 @@ export function setCategory(category: MainCategory, updateHash = true): void {
   updateHeaderActiveCategory(targetCategory);
   updateFiltersView();
 
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
-  if (typeof doc.startViewTransition === "function" && !prefersReducedMotion()) {
-    doc.startViewTransition(() => {
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+  };
+  if (
+    typeof doc.startViewTransition === "function" &&
+    !prefersReducedMotion() &&
+    !galleryTransitionPending
+  ) {
+    const transition = doc.startViewTransition(() => {
       updateGalleryView(true);
     });
+    galleryTransitionPending = true;
+    void transition.finished.then(
+      () => {
+        galleryTransitionPending = false;
+      },
+      () => {
+        galleryTransitionPending = false;
+      }
+    );
   } else {
     updateGalleryView();
   }
@@ -342,5 +358,6 @@ export function destroyApp(): void {
   killCinematicIntro();
   cleanupListeners.forEach((fn) => fn());
   cleanupListeners = [];
+  galleryTransitionPending = false;
   initialized = false;
 }

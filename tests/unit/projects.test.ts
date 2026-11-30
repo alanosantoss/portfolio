@@ -8,7 +8,8 @@ import {
   getProjectsList,
   getQualifiedSubcategories,
   isValidProjectItem,
-  normalizeProjectItem
+  normalizeProjectItem,
+  setRemoteProjects
 } from "../../src/services/projects";
 import { STORAGE_KEYS } from "../../src/services/storage";
 import { SAMPLE_PROJECTS } from "../fixtures/projects";
@@ -17,6 +18,7 @@ describe("projects service", () => {
   beforeEach(() => {
     localStorage.clear();
     window.DEFAULT_PROJECTS = SAMPLE_PROJECTS;
+    setRemoteProjects(null);
   });
 
   it("validates project items strictly", () => {
@@ -31,6 +33,17 @@ describe("projects service", () => {
 
     localStorage.setItem(STORAGE_KEYS.PROJECTS, "invalid-json");
     expect(getProjectsList().every((project) => project.category === "video")).toBe(true);
+  });
+
+  it("prefers the current online project order over stale browser data", () => {
+    localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(SAMPLE_PROJECTS));
+    const onlineOrder = [SAMPLE_PROJECTS[2]!, SAMPLE_PROJECTS[0]!];
+    setRemoteProjects(onlineOrder);
+
+    expect(getProjectsList().map((project) => project.id)).toEqual([
+      "12uuS-EIivE",
+      "aNsA0iwBbqc"
+    ]);
   });
 
   it("filters out hidden projects and applies category/subfilter", () => {

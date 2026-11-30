@@ -3,6 +3,7 @@ import { getItemAspect } from "../utils/media";
 import { escapeHtml, isSafeImageUrl } from "../utils/security";
 import { createAdminEditor } from "./editor";
 import { pushToGitHubAPI, saveToLocalServer } from "./github";
+import { fetchRemoteProjects } from "../services/remote-projects";
 import { filterAdminProjects, moveProject } from "./project-manager";
 import {
   formatProjectsFile,
@@ -45,7 +46,10 @@ function persistProjects(notify = true): void {
   const ok = saveAdminProjects(state.projects);
   const statusEl = document.getElementById("save-status");
   if (ok) {
-    if (statusEl) statusEl.textContent = "● Salvo no Navegador";
+    if (statusEl) {
+      statusEl.textContent = "● Alterações pendentes";
+      statusEl.style.color = "#fbbf24";
+    }
     if (notify) showToast("Alterações salvas com sucesso!");
   } else {
     showToast("Erro ao salvar no armazenamento local!");
@@ -273,7 +277,7 @@ function closeGitHubModal(): void {
 async function saveToGit(): Promise<void> {
   const saveBtn = document.getElementById("btn-save") as HTMLButtonElement | null;
   const saveText = document.getElementById("btn-save-text");
-  const originalText = "Salvar no Git";
+  const originalText = "Salvar alterações";
   if (!saveBtn || !saveText) return;
 
   persistProjects(false);
@@ -283,8 +287,13 @@ async function saveToGit(): Promise<void> {
   try {
     const localData = await saveToLocalServer(state.projects);
     if (localData) {
-      saveText.textContent = "✓ Salvo no Git!";
-      showToast(localData.message || "Alterações enviadas para o Git com sucesso!");
+      saveText.textContent = "✓ Salvo online";
+      const statusEl = document.getElementById("save-status");
+      if (statusEl) {
+        statusEl.textContent = "● Salvo online";
+        statusEl.style.color = "#4ade80";
+      }
+      showToast(localData.message || "Ordem atualizada online; o site refletirá a mudança ao carregar.");
       setTimeout(() => {
         saveBtn.disabled = false;
         saveText.textContent = originalText;
@@ -304,8 +313,13 @@ async function saveToGit(): Promise<void> {
   try {
     saveText.textContent = "Enviando ao GitHub...";
     await pushToGitHubAPI(state.projects, token);
-    saveText.textContent = "✓ Salvo no Git!";
-    showToast("Sucesso! Alterações enviadas ao GitHub. O site atualizará em ~1 minuto.");
+    saveText.textContent = "✓ Salvo online";
+    const statusEl = document.getElementById("save-status");
+    if (statusEl) {
+      statusEl.textContent = "● Salvo online";
+      statusEl.style.color = "#4ade80";
+    }
+    showToast("Alterações salvas online. O site buscará a nova lista ao carregar, sem deploy.");
     updateGitHubStatusUI();
     setTimeout(() => {
       saveBtn.disabled = false;
@@ -325,8 +339,14 @@ async function saveToGit(): Promise<void> {
   }
 }
 
-function initAdmin(): void {
-  state.projects = loadAdminProjects();
+async function initAdmin(): Promise<void> {
+  const remoteProjects = await fetchRemoteProjects(5000);
+  state.projects = remoteProjects ?? loadAdminProjects();
+  const statusEl = document.getElementById("save-status");
+  if (statusEl) {
+    statusEl.textContent = remoteProjects ? "● Dados online carregados" : "● Dados locais (offline)";
+    statusEl.style.color = remoteProjects ? "#4ade80" : "#fbbf24";
+  }
 
   editorController = createAdminEditor({
     getProjectAt: (index) => state.projects[index] ?? null,
@@ -439,4 +459,6 @@ function initAdmin(): void {
   updateGitHubStatusUI();
 }
 
-document.addEventListener("DOMContentLoaded", initAdmin);
+document.addEventListener("DOMContentLoaded", () => {
+  void initAdmin();
+});

@@ -18,4 +18,5 @@ Aplicação multipágina (MPA) em **Vite + Vanilla TypeScript**, com duas entrad
   - `lightbox.ts`: Visualização em tela cheia com player `youtube-nocookie.com` (`controls=0`) ou imagem, navegação por setas/teclado e focus trap.
   - `quote-modal.ts`: Pré-orçamento em tela única com composição automática de mensagem para WhatsApp.
 - **Serviços (`src/services/`) e Utilitários (`src/utils/`):**
-  - `projects.ts`, `thumbnails.ts`, `storage.ts`, `whatsapp.ts`, `security.ts`, `media.ts`, `dom.ts`, `preload.ts`.
+  - `projects.ts`, `remote-projects.ts`, `thumbnails.ts`, `storage.ts`, `whatsapp.ts`, `security.ts`, `media.ts`, `dom.ts`, `preload.ts`.
+  - `remote-projects.ts` atualiza a lista com `public/projects.js` no GitHub antes da inicialização pública; se falhar, usa os dados do build.
