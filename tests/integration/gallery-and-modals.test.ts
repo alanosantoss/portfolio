@@ -60,7 +60,7 @@ describe("DOM integration: gallery, thumbnails, lightbox, quote modal", () => {
     expect(designCard.classList.contains("has-media-error")).toBe(true);
   });
 
-  it("opens lightbox with escaped caption and youtube-nocookie iframe, and closes cleanly", () => {
+  it("opens lightbox without an external video caption and closes cleanly", () => {
     const onIndexChange = vi.fn();
     const lightbox = createLightboxController(() => SAMPLE_PROJECTS, onIndexChange);
     lightbox.init();
@@ -72,9 +72,7 @@ describe("DOM integration: gallery, thumbnails, lightbox, quote modal", () => {
     const iframe = document.querySelector<HTMLIFrameElement>("#lightbox-content iframe");
     expect(iframe?.src).toContain("https://www.youtube-nocookie.com/embed/aNsA0iwBbqc");
     expect(iframe?.src).toContain("controls=0");
-    expect(document.getElementById("lightbox-caption")?.textContent).toContain(
-      "Social Media — Edição Dinâmica"
-    );
+    expect(document.getElementById("lightbox-caption")?.textContent).toBe("");
 
     lightbox.step(1);
     expect(onIndexChange).toHaveBeenCalledWith(1);

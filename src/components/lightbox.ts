@@ -198,8 +198,12 @@ export function createLightboxController(
     }
 
     if (targets.caption) {
-      const catLabel = CATEGORY_LABELS[item.category] || item.category || "";
-      targets.caption.textContent = catLabel ? `${item.title || ""} • ${catLabel}` : item.title || "";
+      if (isVideo) {
+        targets.caption.textContent = "";
+      } else {
+        const catLabel = CATEGORY_LABELS[item.category] || item.category || "";
+        targets.caption.textContent = catLabel ? `${item.title || ""} • ${catLabel}` : item.title || "";
+      }
     }
   };
 
