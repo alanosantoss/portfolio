@@ -1,6 +1,6 @@
 import { killCinematicIntro, runCinematicIntro } from "../animations/cinematic-intro";
 import { createCaseStudyView } from "../components/case-study";
-import { renderFilters, updateActiveSubFilter } from "../components/filters";
+import { renderFilters } from "../components/filters";
 import { renderGallery } from "../components/gallery";
 import {
   applyHeaderCategoryLock,
@@ -144,7 +144,6 @@ function updateFiltersView(): void {
     category: activeCategory,
     activeSubFilter,
     projects,
-    onSelectSubFilter: (subfilter) => setSubFilter(subfilter),
     onResetSubFilter: () => setState({ activeSubFilter: "all" })
   });
 }
@@ -175,7 +174,6 @@ export function setCategory(category: MainCategory, updateHash = true): void {
 
 export function setSubFilter(subfilter: string): void {
   setState({ activeSubFilter: subfilter });
-  updateActiveSubFilter(subfilter);
   updateGalleryView();
 }
 

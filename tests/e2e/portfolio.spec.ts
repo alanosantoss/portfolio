@@ -40,7 +40,7 @@ test.describe("Portfolio E2E", () => {
     await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/, { timeout: 3000 });
     await expect(page).toHaveURL(/#video$/);
     await expect(page.locator("#switch-area-btn")).toHaveClass(/is-visible/);
-    await expect(page.locator("#sub-nav .sub-btn").first()).toBeVisible();
+    await expect(page.locator("#sub-nav .sub-btn")).toHaveCount(0);
 
     await page.reload();
     await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/);
@@ -95,7 +95,7 @@ test.describe("Portfolio E2E", () => {
     expect(errors).toEqual([]);
   });
 
-  test("direct hash navigation, subfilters, history, lightbox and quote modal work without errors", async ({
+  test("direct hash navigation, hidden subfilters, history, lightbox and quote modal work without errors", async ({
     page
   }) => {
     const errors: string[] = [];
@@ -105,9 +105,8 @@ test.describe("Portfolio E2E", () => {
     await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/);
     await expect(page.locator(".masonry-item").first()).toBeVisible();
 
-    const subBtn = page.locator('#sub-nav .sub-btn[data-subfilter="saude"]');
-    await subBtn.click();
-    await expect(subBtn).toHaveClass(/is-active/);
+    await expect(page.locator("#sub-nav .sub-btn")).toHaveCount(0);
+    await expect(page.locator(".masonry-item")).not.toHaveCount(0);
 
     await page.click('.nav-btn[data-category="sobre"]');
     await expect(page).toHaveURL(/#sobre$/);
