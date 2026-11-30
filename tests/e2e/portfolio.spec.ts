@@ -129,7 +129,7 @@ test.describe("Portfolio E2E", () => {
     await page.goto("/admin.html");
     await expect(page.locator(".admin-card").first()).toBeVisible();
 
-    await page.fill("#search-input", "Aesthetic");
+    await page.fill("#search-input", "Antioxidantes");
     await expect(page.locator(".admin-card")).toHaveCount(1);
 
     await page.click("#btn-add");
@@ -199,22 +199,23 @@ test.describe("Portfolio E2E", () => {
 
     await page.goto("/index.html", { waitUntil: "domcontentloaded" });
 
-    // Pula abertura para testar ativação por teclado
+    // Pula abertura para testar ativação por teclado e aguarda portão estabilizar
     await page.locator("#intro-skip-btn").click();
     await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/, { timeout: 3000 });
+    await expect(page.locator("html")).toHaveClass(/gate-open/, { timeout: 3000 });
 
-    // Foca o botão "Designer" e aciona com Enter (teclado)
-    const designBtn = page.locator(".welcome-option[data-welcome-cat='design']");
-    await designBtn.focus();
+    // Foca o botão "Audiovisual" e aciona com Enter (teclado)
+    const videoBtn = page.locator(".welcome-option[data-welcome-cat='video']");
+    await videoBtn.focus();
     await page.keyboard.press("Enter");
 
     // Durante a transição, a classe gate-transitioning é aplicada
     await expect(page.locator("html")).toHaveClass(/gate-transitioning/);
     await expect(page.locator("#gallery-aperture")).toBeVisible({ timeout: 2000 });
 
-    // Ao concluir, navega para #design
+    // Ao concluir, navega para #video
     await expect(page.locator("html")).not.toHaveClass(/gate-transitioning/, { timeout: 3000 });
-    await expect(page).toHaveURL(/#design$/);
+    await expect(page).toHaveURL(/#video$/);
     await expect(page.locator(".masonry-col").first()).toBeVisible();
 
     expect(errors).toEqual([]);

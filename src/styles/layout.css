@@ -131,6 +131,29 @@
   margin-top: 6px;
 }
 
+.about-cta {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: opacity var(--transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-cta:hover {
+    opacity: 0.9;
+  }
+}
+
+.about-cta:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
 .copy-toast {
   position: absolute;
   top: -32px;

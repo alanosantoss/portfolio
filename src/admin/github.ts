@@ -1,7 +1,7 @@
 import type { ProjectItem } from "../types/project";
 import { formatProjectsFile } from "./storage";
 
-const GITHUB_REPO = "alanosantoss/portfolio";
+const GITHUB_REPO = "alansimpliciobr/portfolio";
 const PROJECTS_REPO_PATH = "public/projects.js";
 
 export function utf8ToBase64(str: string): string {

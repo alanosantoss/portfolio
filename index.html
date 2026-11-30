@@ -7,11 +7,11 @@
   <title>Alan Oliveira — Audiovisual, Design &amp; Creative Technology</title>
   <meta name="description"
     content="Alan Oliveira — Portfólio nas interseções entre Audiovisual, Design & Direção Criativa e Creative Technology: edição de vídeo, motion, identidade visual, sites, IA e automações." />
-  <link rel="canonical" href="https://alanosantoss.github.io/portfolio/" />
+  <link rel="canonical" href="https://alansimpliciobr.github.io/portfolio/" />
 
   <!-- Open Graph & Redes Sociais -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://alanosantoss.github.io/portfolio/" />
+  <meta property="og:url" content="https://alansimpliciobr.github.io/portfolio/" />
   <meta property="og:title" content="Alan Oliveira — Audiovisual, Design &amp; Creative Technology" />
   <meta property="og:description" content="Edição de vídeo, direção criativa, criação de sites, IA e automações." />
   <meta property="og:image" content="https://i.ytimg.com/vi/aNsA0iwBbqc/maxresdefault.jpg" />
@@ -31,7 +31,7 @@
     "@type": "Person",
     "name": "Alan Oliveira",
     "jobTitle": "Audiovisual, Design & Creative Technology",
-    "url": "https://alanosantoss.github.io/portfolio/",
+    "url": "https://alansimpliciobr.github.io/portfolio/",
     "sameAs": [
       "https://www.linkedin.com/in/alan-oliveira-765286274/"
     ],
@@ -86,7 +86,6 @@
         <div id="reel-shade" class="intro-reel-shade"></div>
       </div>
     </div>
-    <span id="brand" class="intro-brand">Alan Oliveira</span>
   </div>
 
   <!-- =========================================================================
@@ -98,7 +97,9 @@
   ========================================================================== -->
   <header class="site-header">
     <div class="header-top">
-      <a href="#home" class="brand" id="brand-home">Alan Oliveira</a>
+      <a href="#home" class="brand" id="brand-home" aria-label="Alan Simplicio — início">
+        <img class="brand-logo" src="assets/alan-simplicio-logo.png" alt="Alan Simplicio" />
+      </a>
 
       <!-- Linha Superior (Divisões Principais): Portfólio Completo, Audiovisual, Design & Direção, Creative Technology, Sobre -->
       <nav class="nav-links" id="category-nav" aria-label="Divisões principais">
@@ -110,7 +111,7 @@
         <button type="button" id="switch-area-btn" class="nav-btn nav-switch-area">trocar área</button>
       </nav>
 
-      <div class="social-links" aria-label="Redes sociais e contato">
+      <div class="social-links">
         <a id="header-whatsapp" class="header-cta" href="#" target="_blank" rel="noopener noreferrer"
           aria-label="Orçamento no WhatsApp">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -120,19 +121,9 @@
           </svg>
           Orçamento
         </a>
-
-        <!-- LinkedIn -->
-        <a id="social-linkedin" class="social-link" href="#" target="_blank" rel="noopener noreferrer"
-          aria-label="LinkedIn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-            <rect x="2" y="9" width="4" height="12"></rect>
-            <circle cx="4" cy="4" r="2"></circle>
-          </svg>
-        </a>
       </div>
     </div>
+  </header>
 
   <!-- =========================================================================
        CONTEÚDO PRINCIPAL (GRADE MASONRY FILTRÁVEL)
@@ -141,7 +132,6 @@
     <!-- Barra Editorial de Filtros & Contagem -->
     <section id="gallery-header" class="gallery-header" aria-label="Filtros e Contagem da Galeria">
       <nav class="sub-nav" id="sub-nav" aria-label="Filtros de subcategoria"></nav>
-      <span id="gallery-count" class="gallery-count">PROPORÇÕES NATIVAS</span>
     </section>
 
     <section id="gallery-grid" class="masonry-grid" aria-label="Portfólio"></section>
@@ -230,6 +220,8 @@
         <p class="about-cta-text">
           Envie o contexto do seu projeto para receber o plano de execução, prazo e orçamento.
         </p>
+        <button type="button" id="about-quote-context" class="about-cta" aria-haspopup="dialog"
+          aria-controls="quote-modal" data-quote-focus="notes">Enviar contexto</button>
       </div>
     </section>
   </main>
@@ -273,7 +265,8 @@
           <span class="welcome-option-arrow" aria-hidden="true">↗</span>
         </button>
 
-        <button type="button" class="welcome-option" data-welcome-cat="design">
+        <button type="button" class="welcome-option" data-welcome-cat="design" disabled
+          aria-labelledby="welcome-design-title welcome-design-status">
           <span class="welcome-option-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="m12 19 7-7 3 3-7 7-3-3z"></path>
@@ -282,12 +275,14 @@
               <circle cx="11" cy="11" r="2"></circle>
             </svg>
           </span>
-          <span class="welcome-option-title">Design &amp; Direção Criativa</span>
+          <span class="welcome-option-title" id="welcome-design-title">Design &amp; Direção Criativa</span>
           <span class="welcome-option-desc">Identidade visual, direção de arte e comunicação gráfica.</span>
           <span class="welcome-option-arrow" aria-hidden="true">↗</span>
+          <span class="welcome-option-status" id="welcome-design-status">Em breve</span>
         </button>
 
-        <button type="button" class="welcome-option" data-welcome-cat="ia">
+        <button type="button" class="welcome-option" data-welcome-cat="ia" disabled
+          aria-labelledby="welcome-technology-title welcome-technology-status">
           <span class="welcome-option-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="16 18 22 12 16 6"></polyline>
@@ -295,9 +290,10 @@
               <line x1="14" y1="4" x2="10" y2="20"></line>
             </svg>
           </span>
-          <span class="welcome-option-title">Creative Technology</span>
+          <span class="welcome-option-title" id="welcome-technology-title">Creative Technology</span>
           <span class="welcome-option-desc">Desenvolvimento de sites, inteligência artificial e automações.</span>
           <span class="welcome-option-arrow" aria-hidden="true">↗</span>
+          <span class="welcome-option-status" id="welcome-technology-status">Em breve</span>
         </button>
       </div>
 
@@ -320,7 +316,7 @@
 
       <div class="quote-header">
         <h2 id="quote-modal-title" class="quote-title">Iniciar projeto</h2>
-        <p class="quote-subtitle">Selecione a área e os formatos para abrir o WhatsApp com o briefing pronto.</p>
+        <p class="quote-subtitle">Escolha os formatos e conte um pouco sobre o projeto para preparar a mensagem no WhatsApp.</p>
       </div>
 
       <div class="quote-fields">
@@ -328,8 +324,6 @@
           <span class="quote-field-label">1. Área principal</span>
           <div id="quote-service-group" class="quote-pills" role="group" aria-label="Área principal">
             <button type="button" class="quote-pill" data-quote-field="service" data-quote-value="video">Audiovisual</button>
-            <button type="button" class="quote-pill" data-quote-field="service" data-quote-value="design">Design &amp; Direção Criativa</button>
-            <button type="button" class="quote-pill" data-quote-field="service" data-quote-value="ia">Creative Technology</button>
           </div>
         </div>
 
@@ -366,7 +360,7 @@
         </div>
 
         <div>
-          <label class="quote-field-label" for="quote-notes">5. Nicho, quantidade ou referência (opcional)</label>
+          <label class="quote-field-label" for="quote-notes">5. Contexto do projeto (opcional)</label>
           <input id="quote-notes" class="quote-input" type="text" maxlength="240"
             placeholder="Ex.: clínica, 8 reels por mês, link de referência..." />
         </div>

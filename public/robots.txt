@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alanosantoss.github.io/portfolio/sitemap.xml
+Sitemap: https://alansimpliciobr.github.io/portfolio/sitemap.xml

@@ -6,25 +6,25 @@ export function initHeaderContacts(onOpenQuote: (trigger: HTMLElement) => void):
   const waUrl = buildWhatsAppUrl();
 
   const headerWa = document.getElementById("header-whatsapp") as HTMLAnchorElement | null;
-  const socialLi = document.getElementById("social-linkedin") as HTMLAnchorElement | null;
   const aboutWa = document.getElementById("about-whatsapp") as HTMLAnchorElement | null;
   const aboutLi = document.getElementById("about-linkedin") as HTMLAnchorElement | null;
+  const aboutQuote = document.getElementById("about-quote-context");
   const quoteSkip = document.getElementById("quote-skip-link") as HTMLAnchorElement | null;
 
-  [headerWa, aboutWa].forEach((trigger) => {
+  [headerWa, aboutWa, aboutQuote].forEach((trigger) => {
     if (!trigger) return;
-    trigger.href = waUrl;
+    const isLink = trigger instanceof HTMLAnchorElement;
+    if (isLink) trigger.href = waUrl;
     if (trigger.dataset.quoteBound === "1") return;
     trigger.dataset.quoteBound = "1";
     trigger.addEventListener("click", (e: MouseEvent) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (isLink && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
       e.preventDefault();
       onOpenQuote(trigger);
     });
   });
 
   if (quoteSkip) quoteSkip.href = waUrl;
-  if (socialLi) socialLi.href = CONFIG.LINKEDIN_URL;
   if (aboutLi) aboutLi.href = CONFIG.LINKEDIN_URL;
 
   const emailBtn = document.getElementById("about-email-btn");

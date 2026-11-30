@@ -110,7 +110,7 @@
   transition: transform var(--transition), color var(--transition);
 }
 
-.welcome-option:hover .welcome-option-arrow {
+.welcome-option:enabled:hover .welcome-option-arrow {
   transform: translate(2px, -2px);
   color: var(--color-text-primary, #CFCFCF);
 }
@@ -121,10 +121,34 @@
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
 
-.welcome-option:hover {
+.welcome-option:enabled:hover {
   background: #232323;
   border-color: rgba(255, 255, 255, 0.35);
   transform: translateY(-2px);
+}
+
+.welcome-option:disabled {
+  cursor: default;
+  transform: none;
+}
+
+.welcome-option:disabled > * {
+  pointer-events: none;
+}
+
+.welcome-option-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: inherit;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 .welcome-option-title {

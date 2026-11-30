@@ -11,7 +11,7 @@ const PHASE = {
   line: 0.28,
   window: 0.68,
   reel: 1.78,
-  brand: 2.12,
+  transition: 2.12,
   morph: 2.92,
   end: 3.42
 } as const;
@@ -64,7 +64,6 @@ export function ensureIntroOverlayDom(): HTMLElement {
           <div id="reel-shade" class="intro-reel-shade"></div>
         </div>
       </div>
-      <span id="brand" class="intro-brand">Alan Oliveira</span>
     `;
     const header = document.querySelector(".site-header");
     if (header && header.parentNode) {
@@ -83,7 +82,6 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
   const mask = (document.getElementById("reel-mask") || document.getElementById("intro-reel-mask")) as HTMLElement | null;
   const track = (document.getElementById("reel-track") || document.getElementById("intro-reel-track")) as HTMLElement | null;
   const shade = (document.getElementById("reel-shade") || document.getElementById("intro-reel-shade")) as HTMLElement | null;
-  const brand = (document.getElementById("brand") || document.getElementById("intro-brand")) as HTMLElement | null;
   const backdrop = (document.getElementById("backdrop") || document.querySelector(".site-backdrop")) as HTMLElement | null;
   const gate = document.getElementById("welcome-gate");
   const welcomeCard = gate?.querySelector<HTMLElement>(".welcome-card") ?? null;
@@ -116,10 +114,10 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
 
   const hasPending = rootEl.classList.contains("intro-pending");
   const hasElements = Boolean(
-    overlay && shell && mask && track && shade && brand && gate && welcomeCard && gateBrand && backdrop
+    overlay && shell && mask && track && shade && gate && welcomeCard && gateBrand && backdrop
   );
 
-  if (!hasPending || !hasElements || !overlay || !shell || !mask || !track || !shade || !brand || !gate || !welcomeCard || !gateBrand || !backdrop) {
+  if (!hasPending || !hasElements || !overlay || !shell || !mask || !track || !shade || !gate || !welcomeCard || !gateBrand || !backdrop) {
     cleanupAndFallback(`shouldRun=false (pending=${String(hasPending)}, dom=${String(hasElements)})`);
     return;
   }
@@ -153,7 +151,6 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
 
   const measureGeometry = () => {
     const target = welcomeCard.getBoundingClientRect();
-    const label = gateBrand.getBoundingClientRect();
     const w = Math.min(220, window.innerWidth * 0.47, window.innerHeight * 0.56 * 9 / 16);
     const h = w * 16 / 9;
     mask.style.width = `${w}px`;
@@ -161,7 +158,7 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
     Array.from(track.children).forEach((el) => {
       (el as HTMLElement).style.height = `${h}px`;
     });
-    return { w, h, target, label };
+    return { w, h, target };
   };
 
   const renderContent = (p: number) => {
@@ -230,26 +227,26 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
           rootEl.dataset.phase = "2-window";
         } else if (t < PHASE.reel) {
           rootEl.dataset.phase = "3-reel";
-        } else if (t < PHASE.brand) {
-          rootEl.dataset.phase = "4-brand";
+        } else if (t < PHASE.transition) {
+          rootEl.dataset.phase = "4-reel-fade";
         } else if (t < PHASE.morph) {
           rootEl.dataset.phase = "5-morph";
         } else if (t < PHASE.end) {
           rootEl.dataset.phase = "6-gate-content";
         }
 
-        const { w, h, target, label } = geom;
+        const { w, h, target } = geom;
         const cx = window.innerWidth / 2;
         const cy = window.innerHeight / 2;
 
         const line = revealEase(segment(t, 0, PHASE.line));
         const vertical = morphEase(segment(t, PHASE.line, PHASE.window));
         const r = reelEase(segment(t, PHASE.line + 0.14, PHASE.reel));
-        const fade = smoothEase(segment(t, PHASE.reel - 0.16, PHASE.brand - 0.04));
-        const m = morphEase(segment(t, PHASE.brand, PHASE.morph));
+        const fade = smoothEase(segment(t, PHASE.reel - 0.16, PHASE.transition - 0.04));
+        const m = morphEase(segment(t, PHASE.transition, PHASE.morph));
         const handoff = t >= PHASE.morph;
 
-        if (t >= PHASE.brand && !morphNotified) {
+        if (t >= PHASE.transition && !morphNotified) {
           morphNotified = true;
           options.onStateChange(INTRO_STATES.MORPHING_TO_GATE);
         }
@@ -273,17 +270,7 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
         track.style.transform = `translate3d(0, ${-r * h * (frameCount - 1)}px, 0)`;
         shade.style.opacity = String(1 - fade);
 
-        const b = revealEase(segment(t, 0.45, 0.8));
-        const br = m;
-        brand.style.opacity = String(b);
-        brand.style.left = `${mix(cx, label.left + label.width / 2, br)}px`;
-        brand.style.top = `${mix(cy, label.top + label.height / 2, br)}px`;
-        brand.style.fontSize = `${mix(19, 13, br)}px`;
-        const c = Math.round(mix(250, 161, Math.max(fade, br)));
-        brand.style.color = `rgb(${c}, ${c}, ${c})`;
-        brand.style.textShadow = br > 0.95 ? "none" : "0 1px 12px rgba(0, 0, 0, 0.5)";
-
-        const bg = smoothEase(segment(t, PHASE.brand + 0.02, PHASE.morph));
+        const bg = smoothEase(segment(t, PHASE.transition + 0.02, PHASE.morph));
         const tone = Math.round(mix(18, 11, bg));
         backdrop.style.backgroundColor = `rgb(${tone}, ${tone}, ${tone})`;
         backdrop.style.backdropFilter = "none";
@@ -296,7 +283,6 @@ export function runCinematicIntro(options: CinematicIntroOptions): void {
 
         if (handoff) {
           overlay.style.visibility = "visible";
-          brand.style.opacity = "0";
           if (skipBtn) {
             skipBtn.style.opacity = "0";
             skipBtn.style.pointerEvents = "none";

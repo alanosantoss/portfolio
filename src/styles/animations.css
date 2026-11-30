@@ -165,28 +165,6 @@ html.intro-pending #brand-home {
   display: block;
 }
 
-#brand,
-.intro-brand {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: var(--z-intro-brand);
-  font-family: var(--font-heading, "Plus Jakarta Sans", sans-serif);
-  font-size: 19px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  line-height: 1.15;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #ffffff;
-  text-align: center;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
 /* View Transitions API — shared element grid transitions */
 ::view-transition-group(*) {
   animation-duration: 260ms;

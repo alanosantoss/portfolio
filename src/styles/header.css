@@ -28,6 +28,13 @@
   white-space: nowrap;
 }
 
+.brand-logo {
+  display: block;
+  width: clamp(136px, 15vw, 182px);
+  height: auto;
+  object-fit: contain;
+}
+
 .brand:hover {
   opacity: 0.8;
 }
@@ -105,29 +112,6 @@
   display: flex;
   align-items: center;
   gap: 16px;
-}
-
-.social-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-primary);
-  opacity: 0.8;
-  padding: 4px;
-  transition: opacity var(--transition), transform var(--transition);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .social-link:hover {
-    opacity: 1;
-    transform: translateY(-1px);
-  }
-}
-
-.social-link svg {
-  width: 17px;
-  height: 17px;
-  display: block;
 }
 
 .header-cta {

@@ -66,8 +66,8 @@ window.DEFAULT_PROJECTS = [
   {
     type: "video",
     category: "video",
-    id: "hc9Rki1utnc",
-    title: "Social Media — Cortes",
+    id: "fVyOPVV8RZY",
+    title: "Antioxidantes para Fertilidade",
     aspect: "9:16",
     ratio: "ratio-9-16",
     tags: ["saude", "institucional"]
@@ -75,11 +75,74 @@ window.DEFAULT_PROJECTS = [
   {
     type: "video",
     category: "video",
-    id: "12uuS-EIivE",
-    title: "Aesthetic Gym",
+    id: "d0lB2d-NJxc",
+    title: "Fita Anti-inflamatória",
     aspect: "9:16",
     ratio: "ratio-9-16",
-    tags: ["fitness"]
+    tags: ["saude"]
+  },
+  {
+    type: "video",
+    category: "video",
+    id: "bCV4EZqnw20",
+    title: "Coisas que são muito chiques",
+    aspect: "9:16",
+    ratio: "ratio-9-16",
+    tags: ["fitness", "viral"]
+  },
+  {
+    type: "video",
+    category: "video",
+    id: "XA4FV8KgbBc",
+    title: "Crises de rinite",
+    aspect: "9:16",
+    ratio: "ratio-9-16",
+    tags: ["saude"]
+  },
+  {
+    type: "video",
+    category: "video",
+    id: "AgNbQRUwRRA",
+    title: "Dr. Ana Nutri — Conteúdo 01",
+    aspect: "16:9",
+    ratio: "ratio-16-9",
+    tags: ["saude", "institucional"]
+  },
+  {
+    type: "video",
+    category: "video",
+    id: "EUx352XAUDU",
+    title: "Dr. Ana Nutri — Conteúdo 02",
+    aspect: "9:16",
+    ratio: "ratio-9-16",
+    tags: ["saude", "institucional"]
+  },
+  {
+    type: "video",
+    category: "video",
+    id: "6Es8cTq_dqY",
+    title: "Dr. Ana Nutri — Conteúdo 03",
+    aspect: "9:16",
+    ratio: "ratio-9-16",
+    tags: ["saude", "institucional"]
+  },
+  {
+    type: "video",
+    category: "video",
+    id: "rFZO1VXwrLE",
+    title: "Dr. Ana Nutri — Conteúdo 04",
+    aspect: "9:16",
+    ratio: "ratio-9-16",
+    tags: ["saude", "institucional"]
+  },
+  {
+    type: "video",
+    category: "video",
+    id: "RMzjHJD_CYM",
+    title: "Dr. Ana Nutri — Conteúdo 05",
+    aspect: "9:16",
+    ratio: "ratio-9-16",
+    tags: ["saude", "institucional"]
   },
   {
     type: "design",
@@ -127,15 +190,6 @@ window.DEFAULT_PROJECTS = [
   {
     type: "video",
     category: "video",
-    id: "TCaRDs6_cV0",
-    title: "Gym Workout — Social Media",
-    aspect: "9:16",
-    ratio: "ratio-9-16",
-    tags: ["fitness"]
-  },
-  {
-    type: "video",
-    category: "video",
     id: "Gau-fbkBrrw",
     title: "UGC Campaigns - Brazil",
     aspect: "9:16",
@@ -158,15 +212,6 @@ window.DEFAULT_PROJECTS = [
     aspect: "9:16",
     ratio: "ratio-9-16",
     tags: ["saude", "fitness"]
-  },
-  {
-    type: "video",
-    category: "video",
-    id: "8sODZhQfBAI",
-    title: "Comic Viral",
-    aspect: "9:16",
-    ratio: "ratio-9-16",
-    tags: ["fitness", "viral"]
   },
   {
     type: "design",
@@ -201,15 +246,6 @@ window.DEFAULT_PROJECTS = [
     image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1400&q=85",
     ratio: "ratio-4-3",
     tags: ["ia", "renders"]
-  },
-  {
-    type: "video",
-    category: "video",
-    id: "R1g2IAmim6A",
-    title: "Medical Explainer Videos",
-    aspect: "9:16",
-    ratio: "ratio-9-16",
-    tags: ["saude", "institucional"]
   },
   {
     type: "design",

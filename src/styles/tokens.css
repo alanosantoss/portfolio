@@ -25,7 +25,7 @@
   /* Layout e Espaçamentos */
   --gallery-max-width: 1240px;
   --gallery-gap: 18px;
-  --media-radius: 2px;
+  --media-radius: 12px;
   --radius-control: 2px;
   --gap: var(--gallery-gap);
   --max-width: var(--gallery-max-width);

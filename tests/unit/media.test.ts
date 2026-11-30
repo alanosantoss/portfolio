@@ -34,6 +34,7 @@ describe("media utils", () => {
     expect(url).toContain("https://www.youtube-nocookie.com/embed/aNsA0iwBbqc");
     expect(url).toContain("controls=0");
     expect(url).toContain("enablejsapi=1");
+    expect(url).toContain("cc_load_policy=0");
   });
 
   it("returns YouTube thumbnail fallback order", () => {

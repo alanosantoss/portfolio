@@ -32,6 +32,12 @@ export function createQuoteModalController(
   let lastTrigger: HTMLElement | null = null;
   let bound = false;
 
+  const getAvailableServices = () =>
+    Array.from(
+      document.querySelectorAll<HTMLButtonElement>("#quote-service-group button[data-quote-value]:enabled"),
+      (button) => button.dataset.quoteValue ?? ""
+    );
+
   const syncUi = () => {
     document
       .querySelectorAll<HTMLElement>("#quote-modal .quote-pill[data-quote-field]")
@@ -55,7 +61,9 @@ export function createQuoteModalController(
     const group = document.getElementById("quote-format-group");
     if (!group) return;
 
-    const options = QUOTE_FORMATS[quoteState.service] ?? QUOTE_FORMATS.default ?? [];
+    const services = getAvailableServices();
+    const defaultService = services.length === 1 ? services[0] ?? "default" : "default";
+    const options = QUOTE_FORMATS[quoteState.service] ?? QUOTE_FORMATS[defaultService] ?? [];
     quoteState.format = quoteState.format.filter((item) => options.includes(item));
 
     group.innerHTML = "";
@@ -80,11 +88,11 @@ export function createQuoteModalController(
       quoteState.format = quoteState.format.includes(value)
         ? quoteState.format.filter((item) => item !== value)
         : [...quoteState.format, value];
+    } else if (field === "service") {
+      quoteState.service = value;
+      renderFormats();
     } else {
       quoteState[field] = quoteState[field] === value ? "" : value;
-      if (field === "service") {
-        renderFormats();
-      }
     }
     syncUi();
   };
@@ -106,16 +114,14 @@ export function createQuoteModalController(
       quoteState.projectUrl = "";
     }
 
-    if (options?.service) {
-      quoteState.service = options.service;
+    const services = getAvailableServices();
+    const preferredService = options?.service ?? getActiveCategory();
+    const service = [preferredService, quoteState.service, ...services].find((value) =>
+      services.includes(value)
+    ) ?? "";
+    if (options?.service || quoteState.service !== service) {
+      quoteState.service = service;
       quoteState.format = [];
-    } else {
-      const activeCat = getActiveCategory();
-      const presetService = ["video", "design", "ia"].includes(activeCat) ? activeCat : "";
-      if (presetService && quoteState.service !== presetService) {
-        quoteState.service = presetService;
-        quoteState.format = [];
-      }
     }
 
     renderFormats();
@@ -123,10 +129,12 @@ export function createQuoteModalController(
 
     modal.classList.add("is-open");
     document.body.style.overflow = "hidden";
-    const closeBtn = document.getElementById("quote-close");
-    if (closeBtn && typeof closeBtn.focus === "function") {
-      closeBtn.focus();
-    }
+    const focusId = lastTrigger?.dataset.quoteFocus === "notes" ? "quote-notes" : "quote-close";
+    window.setTimeout(() => {
+      if (modal.classList.contains("is-open")) {
+        document.getElementById(focusId)?.focus();
+      }
+    }, 250);
   };
 
   const close = () => {

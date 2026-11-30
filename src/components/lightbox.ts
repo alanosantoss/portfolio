@@ -34,6 +34,8 @@ export function createLightboxController(
   let playerReady = false;
   let motionFinished = false;
   let ytMessageListener: ((e: MessageEvent) => void) | null = null;
+  let currentPlayerState = -1;
+  let captionSuppressionApplied = false;
 
   const getTargets = (): LightboxAnimationTargets | null => {
     const lightbox = document.getElementById("lightbox");
@@ -88,6 +90,8 @@ export function createLightboxController(
     const isVertical = item.aspect === "9:16" || item.ratio === "ratio-9-16";
     const safeTitleAttr = escapeHtml(item.title || "");
     playerReady = false;
+    currentPlayerState = -1;
+    captionSuppressionApplied = false;
 
     if (isVideo) {
       targets.stage?.classList.toggle("is-vertical", isVertical);
@@ -111,18 +115,25 @@ export function createLightboxController(
         if (playerReady) return;
         playerReady = true;
         ytIframe?.classList.add("is-ready");
-        // Envia comando para desligar legendas / captions no player via postMessage
-        try {
-          ytIframe?.contentWindow?.postMessage(
-            JSON.stringify({ event: "command", func: "unloadModule", args: ["captions"] }),
-            "*"
-          );
-          ytIframe?.contentWindow?.postMessage(
-            JSON.stringify({ event: "command", func: "setOption", args: ["captions", "track", {}] }),
-            "*"
-          );
-        } catch {}
         checkAndExecuteHandoff(targets);
+      };
+
+      const sendPlayerCommand = (func: string, args: unknown[] = []) => {
+        ytIframe?.contentWindow?.postMessage(
+          JSON.stringify({ event: "command", func, args }),
+          "*"
+        );
+      };
+
+      const suppressInitialCaptions = () => {
+        if (captionSuppressionApplied) return;
+        captionSuppressionApplied = true;
+        // Best-effort compatibility calls: these caption module commands are not part of
+        // the documented IFrame API and may be ignored by future YouTube player versions.
+        sendPlayerCommand("unloadModule", ["captions"]);
+        sendPlayerCommand("unloadModule", ["cc"]);
+        sendPlayerCommand("setOption", ["captions", "track", {}]);
+        sendPlayerCommand("setOption", ["cc", "track", {}]);
       };
 
       // 1. YouTube postMessage API listener para onReady ou stateChange
@@ -132,6 +143,13 @@ export function createLightboxController(
           const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
           if (data?.event === "onReady" || data?.event === "initialDelivery" || data?.info?.playerState !== undefined) {
             markPlayerReady();
+          }
+          const state = typeof data?.info === "number" ? data.info : data?.info?.playerState;
+          if (typeof state === "number") {
+            currentPlayerState = state;
+            if (state === 1) suppressInitialCaptions();
+          } else if (data?.event === "onApiChange" && currentPlayerState === 1) {
+            suppressInitialCaptions();
           }
         } catch {}
       };
@@ -144,10 +162,8 @@ export function createLightboxController(
             JSON.stringify({ event: "listening" }),
             "*"
           );
-          ytIframe.contentWindow?.postMessage(
-            JSON.stringify({ event: "command", func: "unloadModule", args: ["captions"] }),
-            "*"
-          );
+          sendPlayerCommand("addEventListener", ["onStateChange"]);
+          sendPlayerCommand("addEventListener", ["onApiChange"]);
         } catch {}
         // Fallback imediato se o player load completar
         setTimeout(markPlayerReady, 120);

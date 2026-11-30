@@ -80,6 +80,30 @@ describe("DOM integration: gallery, thumbnails, lightbox, quote modal", () => {
     expect(onIndexChange).toHaveBeenCalledWith(1);
   });
 
+  it("attempts to disable automatic captions once when YouTube starts playback", () => {
+    const lightbox = createLightboxController(() => SAMPLE_PROJECTS, vi.fn());
+    lightbox.init();
+    lightbox.open(0, null);
+
+    const iframe = document.querySelector<HTMLIFrameElement>("#lightbox-content iframe");
+    expect(iframe?.contentWindow).toBeTruthy();
+    const postMessage = vi.spyOn(iframe!.contentWindow!, "postMessage").mockImplementation(() => undefined);
+
+    iframe?.dispatchEvent(new Event("load"));
+    const playbackStarted = () => window.dispatchEvent(new MessageEvent("message", {
+      origin: "https://www.youtube-nocookie.com",
+      source: iframe?.contentWindow,
+      data: JSON.stringify({ event: "onStateChange", info: 1 })
+    }));
+    playbackStarted();
+    playbackStarted();
+
+    const commands = postMessage.mock.calls.map(([message]) => String(message));
+    expect(commands.some((message) => message.includes('"func":"unloadModule","args":["captions"]'))).toBe(true);
+    expect(commands.filter((message) => message.includes('"func":"unloadModule","args":["captions"]'))).toHaveLength(1);
+    expect(commands.some((message) => message.includes('"func":"setOption","args":["captions","track",{}]'))).toBe(true);
+  });
+
   it("updates quote modal WhatsApp href when pills are toggled", () => {
     const quote = createQuoteModalController(() => "video");
     quote.init();

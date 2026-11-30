@@ -23,16 +23,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/alanosantoss/portfolio.git"
+    "url": "git+https://github.com/alansimpliciobr/portfolio.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/alanosantoss/portfolio/issues"
+    "url": "https://github.com/alansimpliciobr/portfolio/issues"
   },
-  "homepage": "https://github.com/alanosantoss/portfolio#readme",
+  "homepage": "https://github.com/alansimpliciobr/portfolio#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
