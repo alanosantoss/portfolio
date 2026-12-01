@@ -475,7 +475,7 @@ test('Lightbox usa controls=0, exibe legenda escapada, poster e tokens transitio
   assert(indexHtml.includes('--ease-smooth-out:'), 'CSS deve incluir tokens de transição do transitions.dev (--ease-smooth-out)');
   assert(indexHtml.includes('--duration-medium:'), 'CSS deve incluir duração --duration-medium do transitions.dev');
   assert(indexHtml.includes('--scale-large:'), 'CSS deve incluir --scale-large do transitions.dev');
-  assert(indexHtml.includes('prefers-reduced-motion'), 'CSS deve respeitar prefers-reduced-motion');
+  assert(!indexHtml.includes('prefers-reduced-motion'), 'HTML inicial não deve configurar redução de movimento');
 
   const vmRun = loadPageVm(indexHtml, { defaultProjects: sample, manualTimers: true });
   const stage = vmRun.dom.document.getElementById('lightbox-stage');
@@ -915,7 +915,7 @@ test('Modal de pré-orçamento (tudo numa tela) gera texto automático sem IA e 
 });
 
 // --- Cinematic Intro & Morphing Welcome Gate Tests ---
-test('runCinematicIntro respeita prefers-reduced-motion, fallback sem GSAP e sessionStorage', () => {
+test('runCinematicIntro tem fallback sem GSAP e sessionStorage', () => {
   const defaults = loadDefaultProjects();
   const indexHtml = readText(indexPath);
 

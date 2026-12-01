@@ -130,7 +130,7 @@ Use reusable components and centralized design tokens.
 ### Phase 5: Interaction Engineering
 Load the relevant Emil Kowalski skills.
 Add purposeful motion, interaction feedback, transitions, and gesture behavior only where they improve usability.
-Respect `prefers-reduced-motion`.
+Do not reduce or disable site animations based on system motion preferences; animation timing is part of the approved visual identity.
 Avoid unnecessary animation dependencies.
 
 ### Phase 6: Quality Assurance

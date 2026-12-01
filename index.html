@@ -58,35 +58,11 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
     rel="stylesheet" />
 
-  <script data-intro-boot>
-    (function () {
-      try {
-        var hash = (window.location.hash || "").replace("#", "").toLowerCase();
-        var directRoute = hash === "video" || hash === "design" || hash === "ia" || hash === "sobre" || hash.indexOf("project/") === 0;
-        var seen = false;
-        try { seen = sessionStorage.getItem("portfolio_welcome_seen") === "1"; } catch (_) {}
-        if (!directRoute && !seen) {
-          document.documentElement.classList.add("intro-pending");
-        }
-      } catch (_) {}
-    })();
-  </script>
   <style>html, body { background-color: #000000; color: #CFCFCF; }</style>
   <link rel="stylesheet" href="/src/styles/index.css" />
 </head>
 
 <body>
-
-  <!-- Intro Cinematográfica (camada temporária removida ao concluir) -->
-  <div id="intro-overlay" class="intro-overlay">
-    <button type="button" id="intro-skip-btn" class="intro-skip-btn" aria-label="Pular abertura">Pular abertura</button>
-    <div id="morph-surface" class="intro-window">
-      <div id="reel-mask" class="intro-reel-mask">
-        <div id="reel-track" class="intro-reel-track"></div>
-        <div id="reel-shade" class="intro-reel-shade"></div>
-      </div>
-    </div>
-  </div>
 
   <!-- =========================================================================
        SUPERFÍCIE DA APLICAÇÃO (CONTEÚDO EDITORIAL DO SITE)
@@ -136,7 +112,7 @@
     <!-- Seção Sobre -->
     <section id="about-section" class="about-section" aria-label="Sobre Alan Oliveira">
       <!-- Ícones de Contato Centralizados no Topo -->
-      <div class="about-contact-bar">
+      <div class="about-contact-bar" data-about-reveal>
         <!-- WhatsApp -->
         <a id="about-whatsapp" class="about-icon-btn" href="#" target="_blank" rel="noopener noreferrer"
           aria-label="WhatsApp">
@@ -172,82 +148,129 @@
 
       <!-- Apresentação com Foto do Alan -->
       <div class="about-hero">
-        <img src="assets/alan-oliveira.jpg" alt="Alan Oliveira" class="about-avatar" loading="lazy" />
+        <img src="assets/alan-oliveira.jpg" alt="Alan Oliveira" class="about-avatar" data-about-reveal loading="lazy" />
         <div class="about-intro">
           <p>
             <strong>Alan Simplicio</strong> — Trabalho com edição audiovisual para marcas e empresas, unindo ritmo, narrativa e cuidado visual. Organizo cada projeto com objetivo, cronograma e etapas de revisão definidos desde o início.
           </p>
         </div>
+        <button class="about-scroll-cue" type="button" aria-label="Rolar para ver como o trabalho acontece" aria-controls="about-work">
+          <span>ROLE PARA EXPLORAR</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v17m-6-6 6 6 6-6" />
+          </svg>
+        </button>
       </div>
 
-      <div class="about-divider"></div>
+      <div class="about-divider" data-about-scroll-reveal></div>
 
-      <section class="about-work" aria-labelledby="about-work-title">
-        <div class="about-work-heading">
-          <h2 class="about-col-title" id="about-work-title">Como o trabalho acontece</h2>
-          <p class="about-col-text">Um processo direto, do primeiro alinhamento ao vídeo pronto para publicar.</p>
-        </div>
+      <section class="about-work" id="about-work" aria-labelledby="about-work-title">
+        <header class="about-work-heading" data-about-scroll-reveal>
+          <p class="about-work-label">O processo</p>
+          <h2 id="about-work-title">Da ideia ao último corte.</h2>
+          <p class="about-work-lead">Um processo colaborativo e direto, do primeiro alinhamento ao vídeo pronto para publicar.</p>
+        </header>
 
-        <ol class="about-process">
-          <li class="about-process-step">
-            <span class="about-step-index" aria-hidden="true">01</span>
-            <div>
-              <h3>Briefing e referências</h3>
-              <p>Você compartilha o material bruto no Drive, junto com roteiro ou áudio e referências. Alinhamos objetivo, linguagem e prazo antes de começar.</p>
+        <ol class="about-process" aria-label="Etapas do projeto">
+          <li class="about-process-step" data-about-scroll-reveal>
+            <div class="about-step-marker" aria-hidden="true">
+              <svg class="about-work-icon" viewBox="0 0 24 24">
+                <path d="M9 5H7a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a2 2 0 0 0-2-2h-2M9 10h6m-6 4h6m-6 4h3" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+              </svg>
+              <span class="about-step-index">01</span>
+            </div>
+            <div class="about-process-step-body">
+              <h3>Alinhamento</h3>
+              <p>Você compartilha o material e as referências pelo Drive. Alinhamos objetivo, linguagem e prazo.</p>
             </div>
           </li>
-          <li class="about-process-step">
-            <span class="about-step-index" aria-hidden="true">02</span>
-            <div>
-              <h3>Primeira versão</h3>
-              <p>Monto a edição com foco em ritmo, clareza e retenção e envio um link para você revisar.</p>
+          <li class="about-process-step" data-about-scroll-reveal>
+            <div class="about-step-marker" aria-hidden="true">
+              <svg class="about-work-icon" viewBox="0 0 24 24">
+                <path d="m4 10 16-3-.5-2.5a2 2 0 0 0-2.3-1.6L5.7 5.1a2 2 0 0 0-1.6 2.4L4 10Zm0 0h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Zm0 4h16m-9.7-9.9L8 9m7.9-5.9L13.5 8" />
+              </svg>
+              <span class="about-step-index">02</span>
+            </div>
+            <div class="about-process-step-body">
+              <h3>Produção</h3>
+              <p>Edito com foco em narrativa, ritmo e retenção. Envio a primeira versão por link para sua revisão.</p>
             </div>
           </li>
-          <li class="about-process-step">
-            <span class="about-step-index" aria-hidden="true">03</span>
-            <div>
-              <h3>Ajustes e entrega</h3>
-              <p>Reúno seus comentários nas rodadas de revisão combinadas e entrego os arquivos finais prontos para publicação.</p>
+          <li class="about-process-step" data-about-scroll-reveal>
+            <div class="about-step-marker" aria-hidden="true">
+              <svg class="about-work-icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8.5 12 2.5 2.5 4.5-5" />
+              </svg>
+              <span class="about-step-index">03</span>
+            </div>
+            <div class="about-process-step-body">
+              <h3>Finalização</h3>
+              <p>Incorporo seus comentários nas rodadas combinadas e entrego os arquivos finais prontos para publicar.</p>
             </div>
           </li>
         </ol>
 
-        <div class="about-work-details">
-          <article class="about-work-detail">
-            <h3>Direção criativa</h3>
-            <p>Além da edição, posso sugerir ganchos visuais, ritmo, referências e elementos gráficos. O nível de criação é alinhado ao que seu projeto precisa.</p>
-          </article>
-          <article class="about-work-detail">
-            <h3>Prazos e agenda</h3>
-            <p>Após receber os materiais, edições mais diretas levam em média 1 a 2 dias úteis. Projetos com motion, infográficos e finalização mais elaborada levam em média 3 a 6 dias úteis. Confirmo prazo e disponibilidade conforme o volume e a complexidade.</p>
-          </article>
-          <article class="about-work-detail">
-            <h3>Orçamento</h3>
-            <p>O trabalho pode ser fechado por vídeo ou projeto, ou em pacotes mensais recorrentes. Para estimar, considero quantidade, duração e complexidade das peças.</p>
-          </article>
-          <article class="about-work-detail about-work-experience">
-            <h3>Experiência com marcas</h3>
-            <p>Atendo empresas e marcas com um fluxo organizado, prazos combinados e acompanhamento próximo em cada etapa.</p>
-          </article>
-        </div>
+        <section class="about-work-details" aria-labelledby="about-work-details-title">
+          <h3 class="about-work-label" id="about-work-details-title" data-about-scroll-reveal>Informações do projeto</h3>
+
+          <dl class="about-work-estimates">
+            <div class="about-work-estimate" data-about-scroll-reveal>
+              <dt>
+                <svg class="about-work-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l-3 2" />
+                </svg>
+                <span>Edições mais diretas</span>
+              </dt>
+              <dd>1–2 dias úteis</dd>
+            </div>
+            <div class="about-work-estimate" data-about-scroll-reveal>
+              <dt>
+                <svg class="about-work-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 4 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 17l9 5 9-5" />
+                </svg>
+                <span>Motion e edições elaboradas</span>
+              </dt>
+              <dd>3–6 dias úteis</dd>
+            </div>
+          </dl>
+
+          <div class="about-work-options">
+            <div class="about-work-detail" data-about-scroll-reveal>
+              <h4>Direção criativa</h4>
+              <p>Referências, ganchos visuais e soluções gráficas alinhadas ao que o projeto pede.</p>
+            </div>
+            <div class="about-work-detail" data-about-scroll-reveal>
+              <h4>Contratação flexível</h4>
+              <p>Por vídeo, por projeto ou em pacotes mensais recorrentes.</p>
+            </div>
+          </div>
+
+          <p class="about-work-note" data-about-scroll-reveal>Os prazos começam após o recebimento dos materiais. Confirmo prazo e orçamento conforme quantidade, volume, complexidade e disponibilidade.</p>
+        </section>
+
+        <footer class="about-work-footer" data-about-scroll-reveal>
+          <div>
+            <h3>Vamos trabalhar juntos.</h3>
+            <p>Conte sobre o seu próximo projeto.</p>
+          </div>
+          <button type="button" id="about-quote-context" class="about-cta" aria-haspopup="dialog"
+            aria-controls="quote-modal" data-quote-focus="notes">
+            Solicitar orçamento
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 12l8-8M6 4h6v6" />
+            </svg>
+          </button>
+        </footer>
       </section>
-
-      <div class="about-divider"></div>
-
-      <div class="about-bottom">
-        <h2 class="about-col-title">Vamos conversar sobre seu projeto?</h2>
-        <p class="about-cta-text">
-          Compartilhe o contexto, a quantidade de vídeos e as referências para alinharmos escopo, prazo e orçamento.
-        </p>
-        <button type="button" id="about-quote-context" class="about-cta" aria-haspopup="dialog"
-          aria-controls="quote-modal" data-quote-focus="notes">Enviar contexto</button>
-      </div>
     </section>
   </main>
 
   <!-- Rodapé Minimalista -->
   <footer class="site-footer">
-    <span>Alan Oliveira</span>
+    <span>Alan Simplicio</span>
   </footer>
   </div>
 
@@ -255,7 +278,7 @@
        TELA INICIAL DE BOAS-VINDAS (TRIAGEM DE SERVIÇO)
   ========================================================================== -->
   <div id="backdrop" class="site-backdrop" aria-hidden="true"></div>
-  <div id="welcome-gate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div id="welcome-gate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcome-title" tabindex="-1">
     <div class="welcome-card" id="welcome-card">
       <button id="welcome-close" class="welcome-close" type="button" aria-label="Fechar">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -274,9 +297,11 @@
           <span class="welcome-option-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8H4Z"></path>
-              <path d="m4 11-.88-2.87a2 2 0 0 1 1.33-2.5l11.48-3.5a2 2 0 0 1 2.5 1.32l.87 2.87L4 11Z"></path>
-              <path d="m6.6 4.99 3.38 4.2"></path>
-              <path d="m11.86 3.38 3.38 4.2"></path>
+              <g class="welcome-clapper-hinge">
+                <path d="m4 11-.88-2.87a2 2 0 0 1 1.33-2.5l11.48-3.5a2 2 0 0 1 2.5 1.32l.87 2.87L4 11Z"></path>
+                <path d="m6.6 4.99 3.38 4.2"></path>
+                <path d="m11.86 3.38 3.38 4.2"></path>
+              </g>
             </svg>
           </span>
           <span class="welcome-option-title">Audiovisual</span>

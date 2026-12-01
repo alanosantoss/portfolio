@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { SAMPLE_PROJECTS } from "../fixtures/projects";
 
 test.describe("Portfolio E2E", () => {
@@ -31,7 +33,7 @@ test.describe("Portfolio E2E", () => {
     await expect(page.getByText("Cenário Editorial — IA Generativa")).toHaveCount(0);
   });
 
-  test("first visit plays complete intro into welcome gate (no-preference), selects area, and persists on reload", async ({
+  test("site opens directly on the welcome gate with a slow fade", async ({
     page
   }) => {
     const errors: string[] = [];
@@ -39,17 +41,32 @@ test.describe("Portfolio E2E", () => {
 
     await page.goto("/index.html", { waitUntil: "domcontentloaded" });
 
-    // Overlay visível e gate fechado no início
-    await expect(page.locator("html")).toHaveClass(/intro-pending/);
-    await expect(page.locator("#intro-overlay")).toBeVisible();
-    await expect(page.locator("#intro-skip-btn")).toBeVisible();
-    await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/);
-    await expect(page.locator(".intro-reel-frame")).toHaveCount(8);
-
-    // Aguarda conclusão da animação completa -> gate abre e overlay é removido
-    await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/, { timeout: 6000 });
+    await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/);
+    await expect(page.locator("#welcome-gate")).toHaveAttribute("data-entrance-state", "running");
     await expect(page.locator("#intro-overlay")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveClass(/intro-pending|intro-running/);
+    const entranceAnimationCount = await page.locator("#welcome-gate").evaluate((gate) =>
+      gate.getAnimations({ subtree: true }).filter((animation) => animation.id.startsWith("welcome-gate-")).length
+    );
+    expect(entranceAnimationCount).toBeGreaterThan(10);
+    await expect(page.locator("#welcome-gate")).toHaveAttribute("data-entry-phase", "complete", {
+      timeout: 4000
+    });
     await expect(page.locator("#gate-brand")).toHaveText("ALAN SIMPLICIO");
+    await expect(page.locator("#welcome-gate .welcome-option.is-selected")).toHaveCount(0);
+    await expect(page.locator("#welcome-gate")).toBeFocused();
+
+    const audiovisualCard = page.locator('.welcome-option[data-welcome-cat="video"]');
+    await audiovisualCard.hover();
+    await expect(audiovisualCard.locator(".welcome-clapper-hinge")).toHaveCSS("animation-name", "clapper-action");
+    await page.waitForTimeout(250);
+    mkdirSync(resolve(process.cwd(), "output", "welcome-gate"), { recursive: true });
+    await page.screenshot({
+      path: resolve(process.cwd(), "output", "welcome-gate", "clapper-hover.png"),
+      animations: "allow"
+    });
+    await page.mouse.move(0, 0);
+    await expect(audiovisualCard.locator(".welcome-clapper-hinge")).toHaveCSS("animation-name", "none");
 
     await page.click('[data-welcome-cat="video"]');
     await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/, { timeout: 3000 });
@@ -58,12 +75,42 @@ test.describe("Portfolio E2E", () => {
     await expect(page.locator("#sub-nav .sub-btn")).toHaveCount(0);
 
     await page.reload();
-    await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/);
-    await expect(page.locator("#switch-area-btn")).toHaveClass(/is-visible/);
+    await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/);
     expect(errors).toEqual([]);
   });
 
-  test("plays complete cinematic intro automatically even when reducedMotion is 'reduce'", async ({
+  test("Welcome Gate entrance records each sequential phase", async ({ page }) => {
+    await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+    const phases = await page.evaluate(() => new Promise<string[]>((resolve, reject) => {
+      const gate = document.getElementById("welcome-gate");
+      if (!gate) {
+        reject(new Error("Welcome Gate not found"));
+        return;
+      }
+
+      const observed: string[] = [];
+      const recordPhase = () => {
+        const phase = gate.dataset.entryPhase;
+        if (phase && observed[observed.length - 1] !== phase) observed.push(phase);
+        if (phase === "complete") {
+          observer.disconnect();
+          window.clearTimeout(timeout);
+          resolve(observed);
+        }
+      };
+      const observer = new MutationObserver(recordPhase);
+      const timeout = window.setTimeout(() => {
+        observer.disconnect();
+        reject(new Error("Welcome Gate entrance did not complete"));
+      }, 5000);
+
+      observer.observe(gate, { attributes: true, attributeFilter: ["data-entry-phase"] });
+      recordPhase();
+    }));
+    expect(phases).toEqual(["container", "header", "cards", "content", "icons", "complete"]);
+  });
+
+  test("opens the welcome gate immediately when reducedMotion is 'reduce'", async ({
     browser
   }) => {
     const errors: string[] = [];
@@ -75,39 +122,11 @@ test.describe("Portfolio E2E", () => {
 
     await page.goto("/index.html", { waitUntil: "domcontentloaded" });
 
-    // Abertura completa executa obrigatoriamente mesmo com reducedMotion: reduce
-    await expect(page.locator("html")).toHaveClass(/intro-pending/);
-    await expect(page.locator("#intro-overlay")).toBeVisible();
-    await expect(page.locator("#intro-skip-btn")).toBeVisible();
-    await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/);
-    await expect(page.locator(".intro-reel-frame")).toHaveCount(8);
-
-    // Conclui naturalmente para o Welcome Gate
-    await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/, { timeout: 6000 });
+    await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/);
     await expect(page.locator("#intro-overlay")).toHaveCount(0);
 
     expect(errors).toEqual([]);
     await context.close();
-  });
-
-  test("'Pular abertura' button immediately completes intro and opens the welcome gate", async ({
-    page
-  }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (err) => errors.push(err.message));
-
-    await page.goto("/index.html", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("#intro-skip-btn")).toBeVisible();
-    await expect(page.locator("#intro-skip-btn")).toHaveText("Pular abertura");
-
-    // Clica no botão discreto de pular
-    await page.click("#intro-skip-btn");
-
-    // Transição imediata para o Welcome Gate aberto e remoção do overlay
-    await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/, { timeout: 1500 });
-    await expect(page.locator("#intro-overlay")).toHaveCount(0);
-
-    expect(errors).toEqual([]);
   });
 
   test("direct hash navigation, hidden subfilters, history, lightbox and quote modal work without errors", async ({
@@ -117,7 +136,8 @@ test.describe("Portfolio E2E", () => {
     page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/index.html#video");
-    await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/);
+    await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/);
+    await page.click("#welcome-close");
     await expect(page.locator(".masonry-item").first()).toBeVisible();
 
     await expect(page.locator("#sub-nav .sub-btn")).toHaveCount(0);
@@ -126,9 +146,12 @@ test.describe("Portfolio E2E", () => {
     await page.click('.nav-btn[data-category="sobre"]');
     await expect(page).toHaveURL(/#sobre$/);
     await expect(page.locator("#about-section")).toHaveClass(/is-visible/);
-    await expect(page.getByRole("heading", { name: "Como o trabalho acontece" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Prazos e agenda" })).toBeVisible();
-    await expect(page.locator("#about-quote-context")).toHaveText("Enviar contexto");
+    await expect(page.getByRole("heading", { name: "Da ideia ao último corte." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Informações do projeto" })).toBeVisible();
+    await expect(page.locator(".about-process-step")).toHaveCount(3);
+    await expect(page.getByText("1–2 dias úteis")).toBeVisible();
+    await expect(page.getByText("3–6 dias úteis")).toBeVisible();
+    await expect(page.locator("#about-quote-context")).toHaveText(/Solicitar orçamento/);
 
     await page.goBack();
     await expect(page).toHaveURL(/#video$/);
@@ -227,9 +250,10 @@ test.describe("Portfolio E2E", () => {
     const page = await context.newPage();
 
     await page.goto("/index.html#video");
+    await page.click("#welcome-close");
     await expect(page.locator(".masonry-col")).toHaveCount(2);
     await page.click('.nav-btn[data-category="sobre"]');
-    await expect(page.getByRole("heading", { name: "Como o trabalho acontece" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Da ideia ao último corte." })).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
     ).toBe(true);
@@ -241,6 +265,15 @@ test.describe("Portfolio E2E", () => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
+    await page.addInitScript(() => {
+      localStorage.setItem("portfolio_intro_animation_settings_v3", JSON.stringify({
+        charFadeDurationMs: 300,
+        charIntervalMs: 0,
+        charBlurRadiusPx: 0,
+        charBlurDurationMs: 100,
+        gridRevealDurationMs: 300
+      }));
+    });
     await page.goto("/index.html", { waitUntil: "domcontentloaded" });
 
     // Espera gate abrir
@@ -250,7 +283,7 @@ test.describe("Portfolio E2E", () => {
     const backdropColor = await page.locator("#backdrop").evaluate((el) => {
       return window.getComputedStyle(el).backgroundColor;
     });
-    expect(backdropColor).toMatch(/(rgb\(11,\s*11,\s*11\)|rgba\(11,\s*11,\s*11,\s*1\))/);
+    expect(backdropColor).toMatch(/(rgb\(0,\s*0,\s*0\)|rgba\(0,\s*0,\s*0,\s*1\))/);
 
     // Clica no card "Editor de vídeo" com coordenadas de mouse específicas
     const videoBtn = page.locator(".welcome-option[data-welcome-cat='video']");
@@ -260,7 +293,7 @@ test.describe("Portfolio E2E", () => {
     await expect(page.locator("html")).toHaveClass(/gate-transitioning/);
 
     // Espera a criação do gallery-aperture circular
-    await expect(page.locator("#gallery-aperture")).toBeVisible({ timeout: 2000 });
+    await expect(page.locator("#gallery-aperture")).toBeVisible({ timeout: 4000 });
 
     // Verifica que a abertura é circular (border-radius: 50%)
     const borderRadius = await page.locator("#gallery-aperture").evaluate((el) => {
@@ -274,6 +307,7 @@ test.describe("Portfolio E2E", () => {
     await expect(page.locator("#welcome-gate")).not.toHaveClass(/is-open/);
     await expect(page).toHaveURL(/#video$/);
     await expect(page.locator(".masonry-col").first()).toBeVisible();
+    await expect(page.locator(".portfolio-transition-intro")).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });
@@ -282,10 +316,20 @@ test.describe("Portfolio E2E", () => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "portfolio_intro_animation_settings_v3",
+        JSON.stringify({
+          charFadeDurationMs: 300,
+          charIntervalMs: 0,
+          charBlurRadiusPx: 0,
+          charBlurDurationMs: 100,
+          gridRevealDurationMs: 300
+        })
+      );
+    });
     await page.goto("/index.html", { waitUntil: "domcontentloaded" });
 
-    // Pula abertura para testar ativação por teclado e aguarda portão estabilizar
-    await page.locator("#intro-skip-btn").click();
     await expect(page.locator("#welcome-gate")).toHaveClass(/is-open/, { timeout: 3000 });
     await expect(page.locator("html")).toHaveClass(/gate-open/, { timeout: 3000 });
 
@@ -296,7 +340,7 @@ test.describe("Portfolio E2E", () => {
 
     // Durante a transição, a classe gate-transitioning é aplicada
     await expect(page.locator("html")).toHaveClass(/gate-transitioning/);
-    await expect(page.locator("#gallery-aperture")).toBeVisible({ timeout: 2000 });
+    await expect(page.locator("#gallery-aperture")).toBeVisible({ timeout: 4000 });
 
     // Ao concluir, navega para #video
     await expect(page.locator("html")).not.toHaveClass(/gate-transitioning/, { timeout: 3000 });

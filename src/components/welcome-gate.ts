@@ -1,5 +1,10 @@
 import { runGalleryReveal } from "../animations/gallery-reveal";
 import {
+  finishWelcomeGateEntrance,
+  resetWelcomeGateEntrance,
+  startWelcomeGateEntrance
+} from "../animations/welcome-gate-entrance";
+import {
   getSessionStorageItem,
   removeSessionStorageItem,
   setSessionStorageItem,
@@ -30,6 +35,10 @@ export interface WelcomeGateController {
 export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): WelcomeGateController {
   let exitRaf = 0;
 
+  const focusGate = (gate: HTMLElement) => {
+    gate.focus({ preventScroll: true });
+  };
+
   const getElements = () => {
     const gate = document.getElementById("welcome-gate");
     if (!gate) return null;
@@ -41,7 +50,7 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
   const open = () => {
     const els = getElements();
     if (!els || !els.card) return;
-    const { gate, card, backdrop } = els;
+    const { gate, backdrop } = els;
 
     if (exitRaf) {
       cancelAnimationFrame(exitRaf);
@@ -52,9 +61,7 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
     gate.classList.add("is-open", "ready");
     gate.removeAttribute("inert");
     gate.setAttribute("aria-hidden", "false");
-    card.style.opacity = "1";
-    card.style.transform = "none";
-
+    document.documentElement.classList.add("gate-open");
     if (backdrop) {
       backdrop.style.backgroundColor = "#000000";
       backdrop.style.backdropFilter = "none";
@@ -64,11 +71,8 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
 
     document.body.style.overflow = "hidden";
     callbacks.onStateChange(INTRO_STATES.GATE_READY);
-
-    const firstOption = gate.querySelector<HTMLElement>(".welcome-option");
-    if (firstOption && typeof firstOption.focus === "function") {
-      setTimeout(() => firstOption.focus({ preventScroll: true }), 40);
-    }
+    const started = startWelcomeGateEntrance(gate, () => focusGate(gate));
+    if (!started && gate.dataset.entranceState === "complete") focusGate(gate);
   };
 
   const close = (
@@ -81,6 +85,7 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
     if (!els || !els.card) return;
 
     if (callbacks.getIntroState() === INTRO_STATES.AREA_TRANSITION) return;
+    finishWelcomeGateEntrance(els.gate);
     setSessionStorageItem(STORAGE_KEYS.WELCOME_SEEN, "1");
 
     const prepareDestination = () => {
@@ -95,15 +100,13 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
       }
     };
 
-    // A transicao cinematica executa consistentemente sem bypass por prefers-reduced-motion (politica aprovada da abertura)
+    // A transição cinematográfica mantém a sequência visual definida pelo projeto.
     runGalleryReveal({
       triggerElement: triggerElement || null,
       clickCoords: clickCoords || null,
       onStateChange: callbacks.onStateChange,
       onPrepareDestination: prepareDestination,
-      onComplete: () => {
-        // Callback concluído
-      }
+      onComplete: () => resetWelcomeGateEntrance(els.gate)
     });
   };
 
@@ -111,7 +114,7 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
     return Boolean(document.getElementById("welcome-gate")?.classList.contains("is-open"));
   };
 
-  const init = (initialCategory: MainCategory, _options: { forceOpen?: boolean } = {}) => {
+  const init = (initialCategory: MainCategory, options: { forceOpen?: boolean } = {}) => {
     const els = getElements();
     if (!els) return;
     const { gate, backdrop } = els;
@@ -142,7 +145,7 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
     const hasSavedCat = savedCat === "video";
     if (savedCat && !hasSavedCat) removeSessionStorageItem(STORAGE_KEYS.WELCOME_CAT);
 
-    if (seen || ["video", "sobre"].includes(initialCategory)) {
+    if (!options.forceOpen && (seen || ["video", "sobre"].includes(initialCategory))) {
       if (hasSavedCat) {
         callbacks.onCategoryLock(savedCat as ProjectCategory);
       }
@@ -162,10 +165,8 @@ export function createWelcomeGateController(callbacks: WelcomeGateCallbacks): We
 
     // Se a intro já abriu o gate (está pronto e visível), não precisa reanimar, apenas foca
     if (gate.classList.contains("ready") || gate.classList.contains("is-open")) {
-      const firstOpt = gate.querySelector<HTMLElement>(".welcome-option");
-      if (firstOpt && typeof firstOpt.focus === "function") {
-        firstOpt.focus({ preventScroll: true });
-      }
+      const started = startWelcomeGateEntrance(gate, () => focusGate(gate));
+      if (!started && gate.dataset.entranceState === "complete") focusGate(gate);
       return;
     }
 

@@ -1,5 +1,5 @@
-import { killCinematicIntro, runCinematicIntro } from "../animations/cinematic-intro";
 import { createCaseStudyView } from "../components/case-study";
+import { initAboutProcessMotion } from "../components/about-process";
 import { renderFilters } from "../components/filters";
 import { renderGallery } from "../components/gallery";
 import {
@@ -17,7 +17,7 @@ import { STORAGE_KEYS } from "../services/storage";
 import { INTRO_STATES, type IntroState } from "../types/app";
 import type { MainCategory, ProjectCategory, ProjectItem } from "../types/project";
 import { getRequiredElement } from "../utils/dom";
-import { getColumnCount, prefersReducedMotion } from "../utils/media";
+import { getColumnCount } from "../utils/media";
 import { bindLocationSync, parseHashRoute, pushCategoryHash, pushProjectHash } from "./router";
 import { getState, setState } from "./state";
 
@@ -168,7 +168,6 @@ export function setCategory(category: MainCategory, updateHash = true): void {
   };
   if (
     typeof doc.startViewTransition === "function" &&
-    !prefersReducedMotion() &&
     !galleryTransitionPending
   ) {
     const transition = doc.startViewTransition(() => {
@@ -311,7 +310,6 @@ export function initApp(): void {
     getRequiredElement("lightbox-content");
 
     lastColumnCount = getColumnCount();
-    const projects = getProjectsList();
     const initialRoute = parseHashRoute(window.location.hash);
     const initialCategory = initialRoute.category;
     if (initialRoute.redirect) pushCategoryHash(initialCategory);
@@ -324,12 +322,12 @@ export function initApp(): void {
     );
     lightboxController.init();
     registerGlobalEvents();
+    cleanupListeners.push(initAboutProcessMotion());
 
     setCategory(initialCategory, false);
 
-    // Se houver link direto para projeto (#project/slug), pula intro/gate e abre direto
+    // Links diretos de projeto continuam abrindo o projeto sem passar pelo gate.
     if (initialRoute.projectSlug) {
-      document.documentElement.classList.remove("intro-pending");
       const proj = getProjectBySlug(initialRoute.projectSlug);
       if (proj) {
         openProjectCaseStudy(proj);
@@ -339,23 +337,15 @@ export function initApp(): void {
       return;
     }
 
-    runCinematicIntro({
-      projects,
-      onStateChange: (introState) => setState({ introState }),
-      onComplete: () => {
-        welcomeGateController.init(initialCategory);
-      }
-    });
+    welcomeGateController.init(initialCategory, { forceOpen: true });
   } catch (err) {
     console.error("Erro na inicialização do portfólio:", err);
-    document.documentElement.classList.remove("intro-pending");
     document.body.style.overflow = "";
     setState({ introState: INTRO_STATES.FALLBACK, isInteractionsLocked: false });
   }
 }
 
 export function destroyApp(): void {
-  killCinematicIntro();
   cleanupListeners.forEach((fn) => fn());
   cleanupListeners = [];
   galleryTransitionPending = false;

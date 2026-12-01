@@ -130,8 +130,7 @@ function syncHeaderIndicator(immediate: boolean): void {
   const targetX = btnRect.left - navRect.left;
   const targetY = btnRect.bottom - navRect.top + 2.5;
 
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  const shouldSnap = immediate || reducedMotion || indicator.dataset.positioned !== "1";
+  const shouldSnap = immediate || indicator.dataset.positioned !== "1";
 
   if (shouldSnap) {
     indicator.style.transition = "none";

@@ -1,4 +1,5 @@
 import { INTRO_STATES, type IntroState } from "../types/app";
+import { getIntroAnimationSettings } from "../components/intro-controls";
 
 export interface GalleryRevealOptions {
   triggerElement: HTMLElement | null;
@@ -6,6 +7,7 @@ export interface GalleryRevealOptions {
   onStateChange: (state: IntroState) => void;
   onPrepareDestination: () => void;
   onComplete: () => void;
+  showPortfolioIntro?: boolean;
 }
 
 const clamp = (v: number, min = 0, max = 1): number => Math.min(max, Math.max(min, v));
@@ -29,7 +31,6 @@ function bezier(x1: number, y1: number, x2: number, y2: number): (x: number) => 
 
 const morphEase = bezier(0.76, 0, 0.24, 1);
 const smoothEase = bezier(0.4, 0, 0.2, 1);
-
 let activeRevealRaf = 0;
 
 export function killGalleryReveal(): void {
@@ -75,6 +76,98 @@ export function runGalleryReveal(options: GalleryRevealOptions): void {
 
   // 2. Prepara a categoria de destino imediatamente
   options.onPrepareDestination();
+
+  if (options.showPortfolioIntro) {
+    const animationSettings = getIntroAnimationSettings();
+    const intro = document.createElement("section");
+    intro.className = "portfolio-transition-intro";
+    intro.setAttribute("aria-label", "Apresentação do portfólio");
+    intro.innerHTML = `
+      <p class="portfolio-transition-kicker">ALAN OLIVEIRA <span>·</span> AUDIOVISUAL</p>
+      <p class="portfolio-transition-copy" aria-label="Transformo ideias em narrativas visuais que aproximam marcas e pessoas."></p>`;
+    const copy = intro.querySelector<HTMLElement>(".portfolio-transition-copy");
+    const words = "Transformo ideias em narrativas visuais que aproximam marcas e pessoas.".split(" ");
+    let charIndex = 0;
+    words.forEach((word, wordIndex) => {
+      const wordSpan = document.createElement("span");
+      wordSpan.className = "portfolio-transition-word";
+      wordSpan.setAttribute("aria-hidden", "true");
+      Array.from(word).forEach((character) => {
+        const charSpan = document.createElement("span");
+        charSpan.className = "portfolio-transition-char";
+        charSpan.textContent = character;
+        charSpan.style.setProperty("--char-index", String(charIndex));
+        wordSpan.append(charSpan);
+        charIndex += 1;
+      });
+      copy?.append(wordSpan);
+      if (wordIndex < words.length - 1) copy?.append(document.createTextNode(" "));
+    });
+    document.body.appendChild(intro);
+    rootEl.classList.add("portfolio-intro-active");
+    const header = document.getElementById("gallery-header");
+    const grid = document.getElementById("gallery-grid");
+    if (header) header.style.visibility = "hidden";
+    if (grid) grid.style.visibility = "hidden";
+
+    const revealDuration = animationSettings.gridRevealDurationMs;
+    intro.style.setProperty("--intro-text-delay", `${revealDuration}ms`);
+    intro.style.setProperty("--intro-grid-duration", `${revealDuration}ms`);
+    let introFinished = false;
+    let skipListener: ((event: KeyboardEvent) => void) | null = null;
+    let outroTimeout = 0;
+    let outroListener: ((event: TransitionEvent) => void) | null = null;
+
+    const finishIntro = () => {
+      if (introFinished) return;
+      introFinished = true;
+      if (outroTimeout) window.clearTimeout(outroTimeout);
+      if (outroListener) intro.removeEventListener("transitionend", outroListener);
+      intro.remove();
+      rootEl.classList.remove("portfolio-intro-active");
+      if (header) header.style.visibility = "";
+      if (grid) {
+        grid.style.visibility = "";
+        grid.classList.remove("is-editorial-revealing");
+      }
+      if (skipListener) document.removeEventListener("keydown", skipListener);
+    };
+
+    const beginGalleryReveal = () => {
+      if (introFinished || intro.classList.contains("is-exiting")) return;
+      if (header) header.style.visibility = "";
+      if (grid) {
+        grid.style.visibility = "";
+        grid.classList.add("is-editorial-revealing");
+      }
+      outroListener = (event: TransitionEvent) => {
+        if (event.target === intro && event.propertyName === "opacity") finishIntro();
+      };
+      intro.addEventListener("transitionend", outroListener);
+      intro.classList.add("is-exiting");
+      rootEl.classList.remove("portfolio-intro-active");
+      outroTimeout = window.setTimeout(finishIntro, revealDuration + 150);
+    };
+
+    const lastCharacter = copy?.lastElementChild?.lastElementChild;
+    if (lastCharacter instanceof HTMLElement) {
+      const completedAnimations = new Set(["portfolioCharReveal"]);
+      if (animationSettings.charBlurRadiusPx > 0) completedAnimations.add("portfolioCharSharpen");
+      lastCharacter.addEventListener("animationend", (event: AnimationEvent) => {
+        completedAnimations.delete(event.animationName);
+        if (completedAnimations.size === 0) beginGalleryReveal();
+      });
+    } else {
+      beginGalleryReveal();
+    }
+
+    skipListener = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        finishIntro();
+      }
+    };
+    document.addEventListener("keydown", skipListener);
+  }
 
   // 3. Highlight sutil no botão clicado
   if (options.triggerElement) {

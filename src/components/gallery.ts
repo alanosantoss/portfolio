@@ -1,5 +1,4 @@
 import type { MainCategory, ProjectItem } from "../types/project";
-import { prefersReducedMotion } from "../utils/media";
 import { getColumnCount, getRatioWeight } from "../utils/media";
 import { createProjectCard } from "./project-card";
 
@@ -36,6 +35,14 @@ export function renderGallery(options: RenderGalleryOptions): number {
     if (galleryHeader) galleryHeader.style.display = "none";
     galleryGrid.style.display = "none";
     aboutSection.classList.add("is-visible");
+    aboutSection.classList.remove("is-entering");
+    void aboutSection.offsetWidth;
+    aboutSection.classList.add("is-entering");
+    aboutSection.addEventListener(
+      "animationend",
+      () => aboutSection.classList.remove("is-entering"),
+      { once: true }
+    );
     return getColumnCount();
   }
 
@@ -93,7 +100,8 @@ export function renderGallery(options: RenderGalleryOptions): number {
     colHeights[shortestCol] = (colHeights[shortestCol] ?? 0) + getRatioWeight(item) + 0.08;
   });
 
-  if (!prefersReducedMotion()) {
+  const editorialReveal = galleryGrid.classList.contains("is-editorial-revealing");
+  if (!editorialReveal) {
     const newCards = galleryGrid.querySelectorAll<HTMLElement>(".masonry-item");
     newCards.forEach((card, i) => {
       if (typeof card.animate === "function") {

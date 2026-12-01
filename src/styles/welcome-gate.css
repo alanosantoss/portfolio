@@ -16,17 +16,89 @@
   pointer-events: auto;
 }
 
+.welcome-gate::before {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background: #000;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+.welcome-gate[data-entrance-state="preparing"]::before,
+.welcome-gate[data-entrance-state="running"]::before {
+  opacity: 1;
+}
+
 .welcome-card {
   position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 720px;
   max-height: calc(100dvh - 48px);
   overflow: auto;
-  background: #161616;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, #222 0%, #111 48%, #080808 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 16px;
   padding: 40px 36px 32px;
   text-align: center;
+}
+
+.welcome-gate[data-entrance-state="preparing"] .welcome-card {
+  clip-path: inset(50% 50% round 16px);
+}
+
+.welcome-gate[data-entrance-state="running"] .welcome-card,
+.welcome-gate[data-entrance-state="running"] .welcome-option,
+.welcome-gate[data-entrance-state="running"] .welcome-option-icon,
+.welcome-gate[data-entrance-state="running"] .welcome-option-arrow,
+.welcome-gate[data-entrance-state="running"] .welcome-close {
+  transition: none;
+}
+
+.welcome-gate[data-entrance-state="preparing"] .welcome-entry-text .about-letter,
+.welcome-gate[data-entrance-state="running"] .welcome-entry-text .about-letter {
+  opacity: 0;
+  transform: translateY(var(--about-text-offset, 0.035em));
+}
+
+.welcome-gate .welcome-entry-text .about-letter {
+  transition: none;
+}
+
+.welcome-gate .welcome-entry-text.is-entered .about-letter {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.welcome-gate[data-entrance-state="preparing"] .welcome-option:not(.is-entered),
+.welcome-gate[data-entrance-state="running"] .welcome-option:not(.is-entered) {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.welcome-gate .welcome-option.is-entered {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.welcome-gate[data-entrance-state="preparing"] .welcome-option-icon,
+.welcome-gate[data-entrance-state="running"] .welcome-option-icon,
+.welcome-gate[data-entrance-state="preparing"] .welcome-option-arrow,
+.welcome-gate[data-entrance-state="running"] .welcome-option-arrow,
+.welcome-gate[data-entrance-state="preparing"] .welcome-close,
+.welcome-gate[data-entrance-state="running"] .welcome-close {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.welcome-gate .welcome-option-icon.is-entered,
+.welcome-gate .welcome-option-arrow.is-entered,
+.welcome-gate .welcome-close.is-entered {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .welcome-close {
@@ -52,7 +124,7 @@
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #D8C5A3;
+  color: #d7d7d7;
   margin-bottom: 12px;
   line-height: 16px;
   font-weight: 500;
@@ -88,8 +160,8 @@
   text-align: left;
   gap: 8px;
   padding: 20px 18px 34px;
-  background: var(--color-surface, #1d1d1d);
-  border: 1px solid var(--color-border-strong, rgba(255, 255, 255, 0.12));
+  background: rgb(0 0 0 / 38%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   border-radius: 10px;
   transition: border-color var(--transition), background var(--transition),
     transform var(--transition);
@@ -97,8 +169,40 @@
 
 .welcome-option-icon {
   display: inline-flex;
-  color: #D8C5A3;
+  color: #eee;
   margin-bottom: 4px;
+}
+
+.welcome-option-icon svg {
+  overflow: visible;
+}
+
+.welcome-clapper-hinge {
+  transform-box: view-box;
+  transform-origin: 16.67% 45.83%;
+}
+
+.welcome-option[data-welcome-cat="video"]:hover .welcome-clapper-hinge {
+  animation: clapper-action 900ms var(--ease-cinematic) infinite;
+}
+
+@keyframes clapper-action {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  24% {
+    transform: rotate(-24deg);
+  }
+
+  43% {
+    transform: rotate(3deg);
+  }
+
+  62% {
+    transform: rotate(0);
+  }
 }
 
 .welcome-option-arrow {
@@ -139,8 +243,10 @@
 .welcome-option-status {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
   padding: 12px;
   border-radius: inherit;
   background: var(--color-surface);
@@ -149,6 +255,7 @@
   font-size: 1rem;
   font-weight: 600;
   text-align: center;
+  white-space: nowrap;
 }
 
 .welcome-option-title {
